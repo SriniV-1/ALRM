@@ -33,3 +33,24 @@ jobs:
           SUPABASE_URL: https://stub.supabase.co
           SUPABASE_KEY: stub-key-for-ci
         run: python -m pytest tests/ -v --tb=short
+
+  refusal-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: frontend-react
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test withheld.spec.js --reporter=line
+        env:
+          MOCK_API: '1'

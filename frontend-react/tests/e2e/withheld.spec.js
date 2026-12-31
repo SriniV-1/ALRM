@@ -3,6 +3,8 @@ import { test, expect } from "@playwright/test";
 test("benchmark displays only the safe refusal and stops before redlining", async ({ page }) => {
   const message = "The model response was withheld for safety.";
   let edits = 0;
+  await page.route("**/health", route => route.fulfill({ json: { version: "stub" } }));
+  await page.route("**/limits", route => route.fulfill({ status: 503 }));
   await page.route("**/warmup", route => route.fulfill({ json: { status: "ok" } }));
   await page.route("**/redline", route => { edits++; return route.abort(); });
   await page.route("**/benchmark", route => route.fulfill({
