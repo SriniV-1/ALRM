@@ -195,7 +195,7 @@ def health_check():
     # The trained classifier silently falls back to regex when its pickle is
     # missing (this went unnoticed in production for months), and a retired
     # Groq model id fails only on the first LLM call. Surface both here.
-    from backend.services.risk_classifier import is_available as clf_available
+    from backend.services.risk_classifier import is_available as clf_available, model_identity
     from backend.extraction.extractor import GROQ_MODEL
     from backend.auth.middleware import auth_required
     ml_ok = clf_available()
@@ -206,6 +206,7 @@ def health_check():
         "version": "2.1.0",
         "nlp_engine": " + ".join(engine_parts),
         "ml_classifier": ml_ok,
+        "risk_model": model_identity(),
         "groq_model": GROQ_MODEL if os.environ.get("GROQ_API_KEY") else None,
         "auth_required": auth_required(),
         "cache": cache_stats(),

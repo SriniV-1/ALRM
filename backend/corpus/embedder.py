@@ -10,6 +10,7 @@ space consistent across the whole system (Working Agreement #6).
 from __future__ import annotations
 
 import logging
+import os
 from typing import Optional
 
 import numpy as np
@@ -30,8 +31,10 @@ def _get_model():
 
     from sentence_transformers import SentenceTransformer
     log.info("Loading embedding model: %s", EMBEDDING_MODEL)
-    _model = SentenceTransformer(EMBEDDING_MODEL)
-    log.info("Model loaded. Dimension: %d", _model.get_embedding_dimension())
+    _model = SentenceTransformer(os.environ.get("ALRM_MINILM_PATH") or EMBEDDING_MODEL)
+    if _model.get_sentence_embedding_dimension() != EMBEDDING_DIM:
+        _model = None
+        raise ValueError("Corpus embedding dimension mismatch")
     return _model
 
 

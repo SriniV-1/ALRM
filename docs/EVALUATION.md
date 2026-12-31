@@ -25,7 +25,7 @@ The liability CLI reports EDGAR and synthetic cases separately from one set of p
 
 ## Refit on the frozen split
 
-CI fits the MiniLM classifier after the ordinary suite and reruns calibration tests against the newly generated files. The grouped-minilm-evaluation artifact contains grouped_scores.json and calibration_data.json. The model bundle stays on the temporary runner. The TF-IDF table remains an independently reproducible baseline. Both experiments use the same development families. Neither establishes performance on independent contracts.
+CI fits the MiniLM classifier after the ordinary suite and reruns calibration tests against the newly generated files. The grouped-minilm-evaluation artifact contains grouped_scores.json and calibration_data.json. A separate offline benchmark exports the private versioned release, diagnostics and development vector cache. See [model comparisons](RISK_MODELS.md) and [external evaluation](EXTERNAL.md). The TF-IDF table remains an independently reproducible baseline. Both experiments use the same development families. Neither establishes performance on independent contracts.
 
 ## Build a blinded retrieval pilot
 

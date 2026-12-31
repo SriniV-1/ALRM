@@ -1,0 +1,1263 @@
+{
+  "dataset_sha256": "1dbf9c12b5fce0e8b0233ab3c173b3c8da89efd5fb39358ce2baf8d65380bacf",
+  "split_id": "risk-families-v1",
+  "split_sha256": "27d000568363c3adad8b5f736560eb3011bd109d43f3b64a1df68f6e4ff007d6",
+  "encoder": "ArchitRastogi/BGE-Small-LegalEmbeddings-USCode",
+  "encoder_revision": "aa18202f36552b597cb58580e5523d6579be9ed3",
+  "weight_sha256": "388f8c1e405b00308d4d4db74006cf29576f0eb36eeeb9a39093b86e7743ee4b",
+  "fit_versions": {
+    "python": "3.12.16",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.8.0",
+    "sentence-transformers": "5.2.0",
+    "transformers": "4.57.3",
+    "torch": "2.7.1+cpu"
+  },
+  "train": 483,
+  "test": 134,
+  "vectors_sha256": "91fc53469bfa4343c32512311090165de2d330d65cfeff1972c8f899f6e02c2f",
+  "mean": {
+    "detection_f1": 0.5937525354969574,
+    "severity_macro_f1": 0.40631047022476674,
+    "api_detection_f1": 0.6740886699507389,
+    "risk_brier": 0.053644188859121346,
+    "severity_top_label_ece": 0.10651999999999999,
+    "family_balanced_f1": 0.6272784541001937,
+    "family_balanced_api_f1": 0.6871766702066625
+  },
+  "categories": {
+    "Compliance Risk": {
+      "detection_f1": 0.8275862068965517,
+      "positive_rows": 17,
+      "positive_families": 4,
+      "family_balanced_f1": 0.857142857142857,
+      "family_balanced_api_f1": 0.857142857142857,
+      "api_missed_risk_rows": [
+        361,
+        377,
+        443,
+        576,
+        607
+      ],
+      "api_missed_families": [
+        "comp-High-10"
+      ],
+      "detection_recall": 0.7058823529411765,
+      "severity_macro_f1": 0.3447698744769875,
+      "api_detection_f1": 0.8275862068965517,
+      "api_recall": 0.7058823529411765,
+      "risk_brier": 0.03526284663874589,
+      "severity_top_label_ece": 0.1094,
+      "confusion": [
+        [
+          117,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          4
+        ],
+        [
+          5,
+          0,
+          0,
+          3
+        ]
+      ],
+      "missed_risk_rows": [
+        361,
+        377,
+        443,
+        576,
+        607
+      ],
+      "missed_families": [
+        "comp-High-10"
+      ],
+      "inner_severity_macro_f1": 0.471,
+      "C": 0.1
+    },
+    "Liability Risk": {
+      "detection_f1": 0.0,
+      "positive_rows": 21,
+      "positive_families": 4,
+      "family_balanced_f1": 0.0,
+      "family_balanced_api_f1": 0.0,
+      "api_missed_risk_rows": [
+        6,
+        9,
+        55,
+        59,
+        222,
+        252,
+        281,
+        289,
+        310,
+        324,
+        329,
+        340,
+        357,
+        380,
+        388,
+        400,
+        459,
+        490,
+        551,
+        598,
+        603
+      ],
+      "api_missed_families": [
+        "liab-High-0",
+        "liab-High-8",
+        "liab-Low-2",
+        "liab-Medium-1"
+      ],
+      "detection_recall": 0.0,
+      "severity_macro_f1": 0.2231404958677686,
+      "api_detection_f1": 0.0,
+      "api_recall": 0.0,
+      "risk_brier": 0.1067922340936159,
+      "severity_top_label_ece": 0.1363,
+      "confusion": [
+        [
+          108,
+          0,
+          5,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          11,
+          0,
+          0,
+          0
+        ]
+      ],
+      "missed_risk_rows": [
+        6,
+        9,
+        55,
+        59,
+        222,
+        252,
+        281,
+        289,
+        310,
+        324,
+        329,
+        340,
+        357,
+        380,
+        388,
+        400,
+        459,
+        490,
+        551,
+        598,
+        603
+      ],
+      "missed_families": [
+        "liab-High-0",
+        "liab-High-8",
+        "liab-Low-2",
+        "liab-Medium-1"
+      ],
+      "inner_severity_macro_f1": 0.521,
+      "C": 0.1
+    },
+    "Privacy/Data Risk": {
+      "detection_f1": 0.9411764705882353,
+      "positive_rows": 18,
+      "positive_families": 5,
+      "family_balanced_f1": 0.9285714285714286,
+      "family_balanced_api_f1": 1.0,
+      "api_missed_risk_rows": [],
+      "api_missed_families": [],
+      "detection_recall": 0.8888888888888888,
+      "severity_macro_f1": 0.5692918192918193,
+      "api_detection_f1": 1.0,
+      "api_recall": 1.0,
+      "risk_brier": 0.0074019029002500404,
+      "severity_top_label_ece": 0.0382,
+      "confusion": [
+        [
+          116,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          2,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          12
+        ]
+      ],
+      "missed_risk_rows": [
+        535,
+        613
+      ],
+      "missed_families": [
+        "priv-Medium-3"
+      ],
+      "inner_severity_macro_f1": 0.594,
+      "C": 10.0
+    },
+    "Financial Risk": {
+      "detection_f1": 0.9,
+      "positive_rows": 33,
+      "positive_families": 5,
+      "family_balanced_f1": 0.9361702127659577,
+      "family_balanced_api_f1": 0.9361702127659577,
+      "api_missed_risk_rows": [
+        142,
+        325,
+        342,
+        356,
+        477,
+        480
+      ],
+      "api_missed_families": [
+        "fin-High-8"
+      ],
+      "detection_recall": 0.8181818181818182,
+      "severity_macro_f1": 0.4709630647130647,
+      "api_detection_f1": 0.9,
+      "api_recall": 0.8181818181818182,
+      "risk_brier": 0.047350000109649036,
+      "severity_top_label_ece": 0.1218,
+      "confusion": [
+        [
+          101,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          6,
+          3,
+          5,
+          0
+        ],
+        [
+          0,
+          5,
+          9,
+          0
+        ]
+      ],
+      "missed_risk_rows": [
+        142,
+        325,
+        342,
+        356,
+        477,
+        480
+      ],
+      "missed_families": [
+        "fin-High-8"
+      ],
+      "inner_severity_macro_f1": 0.499,
+      "C": 0.1
+    },
+    "Contractual Ambiguity": {
+      "detection_f1": 0.3,
+      "positive_rows": 16,
+      "positive_families": 4,
+      "family_balanced_f1": 0.41450777202072536,
+      "family_balanced_api_f1": 0.642570281124498,
+      "api_missed_risk_rows": [
+        10,
+        235,
+        237,
+        328,
+        420,
+        565,
+        592
+      ],
+      "api_missed_families": [
+        "amb-Low-0",
+        "multi-1"
+      ],
+      "detection_recall": 0.1875,
+      "severity_macro_f1": 0.42338709677419356,
+      "api_detection_f1": 0.6428571428571429,
+      "api_recall": 0.5625,
+      "risk_brier": 0.07141396055334584,
+      "severity_top_label_ece": 0.1269,
+      "confusion": [
+        [
+          117,
+          0,
+          1,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          3
+        ]
+      ],
+      "missed_risk_rows": [
+        10,
+        83,
+        171,
+        203,
+        235,
+        237,
+        290,
+        328,
+        420,
+        537,
+        565,
+        589,
+        592
+      ],
+      "missed_families": [
+        "amb-Low-0",
+        "amb-Medium-2",
+        "multi-1"
+      ],
+      "inner_severity_macro_f1": 0.45,
+      "C": 0.1
+    }
+  },
+  "last_block_tuned": [
+    {
+      "seed": 42,
+      "epochs": 3,
+      "calibrated": false,
+      "checkpoint_sha256": "9b764aba3f64731680c78d79033261381e71bc3d6a765c40fa3972cb56cef0b7",
+      "mean": {
+        "detection_f1": 0.8247873694932519,
+        "severity_macro_f1": 0.42592460064006354,
+        "api_detection_f1": 0.7872918747918748,
+        "risk_brier": 0.055811059474945066,
+        "severity_top_label_ece": 0.13078,
+        "family_balanced_f1": 0.8142982605246758,
+        "family_balanced_api_f1": 0.7514807825870451
+      },
+      "categories": {
+        "Compliance Risk": {
+          "detection_f1": 1.0,
+          "positive_rows": 17,
+          "positive_families": 4,
+          "family_balanced_f1": 1.0,
+          "family_balanced_api_f1": 0.8888888888888887,
+          "api_missed_risk_rows": [],
+          "api_missed_families": [],
+          "detection_recall": 1.0,
+          "severity_macro_f1": 0.45,
+          "api_detection_f1": 0.8717948717948718,
+          "api_recall": 1.0,
+          "risk_brier": 0.03855585679411888,
+          "severity_top_label_ece": 0.1202,
+          "confusion": [
+            [
+              117,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              8
+            ]
+          ],
+          "missed_risk_rows": [],
+          "missed_families": []
+        },
+        "Liability Risk": {
+          "detection_f1": 0.7619047619047619,
+          "positive_rows": 21,
+          "positive_families": 4,
+          "family_balanced_f1": 0.75,
+          "family_balanced_api_f1": 0.75,
+          "api_missed_risk_rows": [
+            6,
+            55,
+            59,
+            252,
+            380
+          ],
+          "api_missed_families": [
+            "liab-Low-2"
+          ],
+          "detection_recall": 0.7619047619047619,
+          "severity_macro_f1": 0.44264175680104884,
+          "api_detection_f1": 0.7619047619047619,
+          "api_recall": 0.7619047619047619,
+          "risk_brier": 0.062230415642261505,
+          "severity_top_label_ece": 0.1298,
+          "confusion": [
+            [
+              108,
+              0,
+              5,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              5
+            ],
+            [
+              0,
+              0,
+              0,
+              11
+            ]
+          ],
+          "missed_risk_rows": [
+            6,
+            55,
+            59,
+            252,
+            380
+          ],
+          "missed_families": [
+            "liab-Low-2"
+          ]
+        },
+        "Privacy/Data Risk": {
+          "detection_f1": 0.9090909090909091,
+          "positive_rows": 18,
+          "positive_families": 5,
+          "family_balanced_f1": 0.8888888888888891,
+          "family_balanced_api_f1": 0.8888888888888891,
+          "api_missed_risk_rows": [
+            373,
+            535,
+            613
+          ],
+          "api_missed_families": [
+            "priv-Medium-3"
+          ],
+          "detection_recall": 0.8333333333333334,
+          "severity_macro_f1": 0.4968085106382979,
+          "api_detection_f1": 0.9090909090909091,
+          "api_recall": 0.8333333333333334,
+          "risk_brier": 0.019898492842912674,
+          "severity_top_label_ece": 0.0864,
+          "confusion": [
+            [
+              116,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              3,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              12
+            ]
+          ],
+          "missed_risk_rows": [
+            373,
+            535,
+            613
+          ],
+          "missed_families": [
+            "priv-Medium-3"
+          ]
+        },
+        "Financial Risk": {
+          "detection_f1": 0.8529411764705882,
+          "positive_rows": 33,
+          "positive_families": 5,
+          "family_balanced_f1": 0.8288288288288289,
+          "family_balanced_api_f1": 0.7050359712230215,
+          "api_missed_risk_rows": [
+            325
+          ],
+          "api_missed_families": [
+            "fin-High-8"
+          ],
+          "detection_recall": 0.8787878787878788,
+          "severity_macro_f1": 0.31527777777777777,
+          "api_detection_f1": 0.8311688311688312,
+          "api_recall": 0.9696969696969697,
+          "risk_brier": 0.06740490347146988,
+          "severity_top_label_ece": 0.1865,
+          "confusion": [
+            [
+              95,
+              0,
+              5,
+              1
+            ],
+            [
+              0,
+              0,
+              5,
+              0
+            ],
+            [
+              4,
+              1,
+              7,
+              2
+            ],
+            [
+              0,
+              0,
+              14,
+              0
+            ]
+          ],
+          "missed_risk_rows": [
+            142,
+            325,
+            356,
+            480
+          ],
+          "missed_families": [
+            "fin-High-8"
+          ]
+        },
+        "Contractual Ambiguity": {
+          "detection_f1": 0.6,
+          "positive_rows": 16,
+          "positive_families": 4,
+          "family_balanced_f1": 0.6037735849056604,
+          "family_balanced_api_f1": 0.5245901639344263,
+          "api_missed_risk_rows": [
+            10,
+            235,
+            237,
+            328,
+            420,
+            565,
+            592
+          ],
+          "api_missed_families": [
+            "amb-Low-0",
+            "multi-1"
+          ],
+          "detection_recall": 0.5625,
+          "severity_macro_f1": 0.42489495798319327,
+          "api_detection_f1": 0.5625,
+          "api_recall": 0.5625,
+          "risk_brier": 0.0909656286239624,
+          "severity_top_label_ece": 0.131,
+          "confusion": [
+            [
+              113,
+              5,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              6,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              3
+            ]
+          ],
+          "missed_risk_rows": [
+            10,
+            235,
+            237,
+            328,
+            420,
+            565,
+            592
+          ],
+          "missed_families": [
+            "amb-Low-0",
+            "multi-1"
+          ]
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "epochs": 3,
+      "calibrated": false,
+      "checkpoint_sha256": "5615118b802006704888a806a735e05a5f5846a85c92b9b59c3a3c54666711e5",
+      "mean": {
+        "detection_f1": 0.7664891430408672,
+        "severity_macro_f1": 0.40219433044472785,
+        "api_detection_f1": 0.8055278055278056,
+        "risk_brier": 0.05982031635940075,
+        "severity_top_label_ece": 0.14212,
+        "family_balanced_f1": 0.7405959868224018,
+        "family_balanced_api_f1": 0.7976678876678877
+      },
+      "categories": {
+        "Compliance Risk": {
+          "detection_f1": 0.8717948717948718,
+          "positive_rows": 17,
+          "positive_families": 4,
+          "family_balanced_f1": 0.8888888888888887,
+          "family_balanced_api_f1": 0.8888888888888887,
+          "api_missed_risk_rows": [],
+          "api_missed_families": [],
+          "detection_recall": 1.0,
+          "severity_macro_f1": 0.4045414847161572,
+          "api_detection_f1": 0.8717948717948718,
+          "api_recall": 1.0,
+          "risk_brier": 0.04731191322207451,
+          "severity_top_label_ece": 0.1399,
+          "confusion": [
+            [
+              112,
+              0,
+              0,
+              5
+            ],
+            [
+              0,
+              0,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              8
+            ]
+          ],
+          "missed_risk_rows": [],
+          "missed_families": []
+        },
+        "Liability Risk": {
+          "detection_f1": 0.7619047619047619,
+          "positive_rows": 21,
+          "positive_families": 4,
+          "family_balanced_f1": 0.75,
+          "family_balanced_api_f1": 0.75,
+          "api_missed_risk_rows": [
+            6,
+            55,
+            59,
+            252,
+            380
+          ],
+          "api_missed_families": [
+            "liab-Low-2"
+          ],
+          "detection_recall": 0.7619047619047619,
+          "severity_macro_f1": 0.44264175680104884,
+          "api_detection_f1": 0.7619047619047619,
+          "api_recall": 0.7619047619047619,
+          "risk_brier": 0.0720401406288147,
+          "severity_top_label_ece": 0.1513,
+          "confusion": [
+            [
+              108,
+              0,
+              5,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              5
+            ],
+            [
+              0,
+              0,
+              0,
+              11
+            ]
+          ],
+          "missed_risk_rows": [
+            6,
+            55,
+            59,
+            252,
+            380
+          ],
+          "missed_families": [
+            "liab-Low-2"
+          ]
+        },
+        "Privacy/Data Risk": {
+          "detection_f1": 0.9090909090909091,
+          "positive_rows": 18,
+          "positive_families": 5,
+          "family_balanced_f1": 0.8888888888888891,
+          "family_balanced_api_f1": 1.0,
+          "api_missed_risk_rows": [],
+          "api_missed_families": [],
+          "detection_recall": 0.8333333333333334,
+          "severity_macro_f1": 0.4968085106382979,
+          "api_detection_f1": 1.0,
+          "api_recall": 1.0,
+          "risk_brier": 0.01585162617266178,
+          "severity_top_label_ece": 0.1177,
+          "confusion": [
+            [
+              116,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              3,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              12
+            ]
+          ],
+          "missed_risk_rows": [
+            373,
+            535,
+            613
+          ],
+          "missed_families": [
+            "priv-Medium-3"
+          ]
+        },
+        "Financial Risk": {
+          "detection_f1": 0.6896551724137931,
+          "positive_rows": 33,
+          "positive_families": 5,
+          "family_balanced_f1": 0.5714285714285714,
+          "family_balanced_api_f1": 0.8571428571428571,
+          "api_missed_risk_rows": [
+            142,
+            325,
+            356,
+            477,
+            480
+          ],
+          "api_missed_families": [
+            "fin-High-8"
+          ],
+          "detection_recall": 0.6060606060606061,
+          "severity_macro_f1": 0.24208494208494208,
+          "api_detection_f1": 0.8484848484848485,
+          "api_recall": 0.8484848484848485,
+          "risk_brier": 0.054205164313316345,
+          "severity_top_label_ece": 0.1462,
+          "confusion": [
+            [
+              96,
+              0,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              5,
+              0
+            ],
+            [
+              13,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              12,
+              0
+            ]
+          ],
+          "missed_risk_rows": [
+            97,
+            103,
+            142,
+            254,
+            325,
+            342,
+            353,
+            355,
+            356,
+            445,
+            477,
+            480,
+            536
+          ],
+          "missed_families": [
+            "fin-High-8",
+            "fin-Medium-11",
+            "fin-Medium-5"
+          ]
+        },
+        "Contractual Ambiguity": {
+          "detection_f1": 0.6,
+          "positive_rows": 16,
+          "positive_families": 4,
+          "family_balanced_f1": 0.6037735849056604,
+          "family_balanced_api_f1": 0.49230769230769234,
+          "api_missed_risk_rows": [
+            10,
+            235,
+            237,
+            328,
+            420,
+            565,
+            592
+          ],
+          "api_missed_families": [
+            "amb-Low-0",
+            "multi-1"
+          ],
+          "detection_recall": 0.5625,
+          "severity_macro_f1": 0.42489495798319327,
+          "api_detection_f1": 0.5454545454545454,
+          "api_recall": 0.5625,
+          "risk_brier": 0.10969273746013641,
+          "severity_top_label_ece": 0.1555,
+          "confusion": [
+            [
+              113,
+              5,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              6,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              3
+            ]
+          ],
+          "missed_risk_rows": [
+            10,
+            235,
+            237,
+            328,
+            420,
+            565,
+            592
+          ],
+          "missed_families": [
+            "amb-Low-0",
+            "multi-1"
+          ]
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "epochs": 3,
+      "calibrated": false,
+      "checkpoint_sha256": "2352ec0b00948c4fa5622706b9f716c929375def31c1a511eaa396cd972538b7",
+      "mean": {
+        "detection_f1": 0.8101146295549281,
+        "severity_macro_f1": 0.43950100728536806,
+        "api_detection_f1": 0.8028986528374533,
+        "risk_brier": 0.061585281044244766,
+        "severity_top_label_ece": 0.11882,
+        "family_balanced_f1": 0.797704356327018,
+        "family_balanced_api_f1": 0.7824268955976272
+      },
+      "categories": {
+        "Compliance Risk": {
+          "detection_f1": 0.918918918918919,
+          "positive_rows": 17,
+          "positive_families": 4,
+          "family_balanced_f1": 0.930232558139535,
+          "family_balanced_api_f1": 0.9090909090909091,
+          "api_missed_risk_rows": [],
+          "api_missed_families": [],
+          "detection_recall": 1.0,
+          "severity_macro_f1": 0.4206662902315076,
+          "api_detection_f1": 0.8947368421052632,
+          "api_recall": 1.0,
+          "risk_brier": 0.04243122413754463,
+          "severity_top_label_ece": 0.0967,
+          "confusion": [
+            [
+              114,
+              0,
+              0,
+              3
+            ],
+            [
+              0,
+              0,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              8
+            ]
+          ],
+          "missed_risk_rows": [],
+          "missed_families": []
+        },
+        "Liability Risk": {
+          "detection_f1": 0.7619047619047619,
+          "positive_rows": 21,
+          "positive_families": 4,
+          "family_balanced_f1": 0.75,
+          "family_balanced_api_f1": 0.7317073170731708,
+          "api_missed_risk_rows": [
+            6,
+            55,
+            59,
+            252,
+            380
+          ],
+          "api_missed_families": [
+            "liab-Low-2"
+          ],
+          "detection_recall": 0.7619047619047619,
+          "severity_macro_f1": 0.44264175680104884,
+          "api_detection_f1": 0.7441860465116279,
+          "api_recall": 0.7619047619047619,
+          "risk_brier": 0.0734633132815361,
+          "severity_top_label_ece": 0.1167,
+          "confusion": [
+            [
+              108,
+              0,
+              5,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              5
+            ],
+            [
+              0,
+              0,
+              0,
+              11
+            ]
+          ],
+          "missed_risk_rows": [
+            6,
+            55,
+            59,
+            252,
+            380
+          ],
+          "missed_families": [
+            "liab-Low-2"
+          ]
+        },
+        "Privacy/Data Risk": {
+          "detection_f1": 0.9714285714285714,
+          "positive_rows": 18,
+          "positive_families": 5,
+          "family_balanced_f1": 0.9655172413793103,
+          "family_balanced_api_f1": 0.975609756097561,
+          "api_missed_risk_rows": [],
+          "api_missed_families": [],
+          "detection_recall": 0.9444444444444444,
+          "severity_macro_f1": 0.6239270386266095,
+          "api_detection_f1": 0.972972972972973,
+          "api_recall": 1.0,
+          "risk_brier": 0.024667508900165558,
+          "severity_top_label_ece": 0.1122,
+          "confusion": [
+            [
+              116,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              3,
+              0
+            ],
+            [
+              1,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              12
+            ]
+          ],
+          "missed_risk_rows": [
+            373
+          ],
+          "missed_families": [
+            "priv-Medium-3"
+          ]
+        },
+        "Financial Risk": {
+          "detection_f1": 0.835820895522388,
+          "positive_rows": 33,
+          "positive_families": 5,
+          "family_balanced_f1": 0.8181818181818183,
+          "family_balanced_api_f1": 0.8034188034188035,
+          "api_missed_risk_rows": [
+            142,
+            325,
+            356
+          ],
+          "api_missed_families": [
+            "fin-High-8"
+          ],
+          "detection_recall": 0.8484848484848485,
+          "severity_macro_f1": 0.2876004592422503,
+          "api_detection_f1": 0.8571428571428571,
+          "api_recall": 0.9090909090909091,
+          "risk_brier": 0.06697112321853638,
+          "severity_top_label_ece": 0.1503,
+          "confusion": [
+            [
+              95,
+              0,
+              4,
+              2
+            ],
+            [
+              0,
+              0,
+              5,
+              0
+            ],
+            [
+              5,
+              4,
+              4,
+              1
+            ],
+            [
+              0,
+              2,
+              12,
+              0
+            ]
+          ],
+          "missed_risk_rows": [
+            142,
+            325,
+            342,
+            356,
+            480
+          ],
+          "missed_families": [
+            "fin-High-8"
+          ]
+        },
+        "Contractual Ambiguity": {
+          "detection_f1": 0.5625,
+          "positive_rows": 16,
+          "positive_families": 4,
+          "family_balanced_f1": 0.5245901639344263,
+          "family_balanced_api_f1": 0.49230769230769234,
+          "api_missed_risk_rows": [
+            10,
+            235,
+            237,
+            328,
+            420,
+            565,
+            592
+          ],
+          "api_missed_families": [
+            "amb-Low-0",
+            "multi-1"
+          ],
+          "detection_recall": 0.5625,
+          "severity_macro_f1": 0.42266949152542377,
+          "api_detection_f1": 0.5454545454545454,
+          "api_recall": 0.5625,
+          "risk_brier": 0.10039323568344116,
+          "severity_top_label_ece": 0.1182,
+          "confusion": [
+            [
+              111,
+              5,
+              2,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              6,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              3
+            ]
+          ],
+          "missed_risk_rows": [
+            10,
+            235,
+            237,
+            328,
+            420,
+            565,
+            592
+          ],
+          "missed_families": [
+            "amb-Low-0",
+            "multi-1"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -74,13 +74,19 @@ def deduplicate_risks(risks: list, similarity_threshold: float = 0.7) -> list:
     """
     severity_order = {"High": 3, "Medium": 2, "Low": 1}
     seen: list[tuple[set, int]] = []
+    postings: dict[str, list[int]] = {}
     deduped = []
 
     for risk in sorted(risks, key=lambda r: severity_order.get(r["severity"], 0), reverse=True):
         words = set(risk["text_snippet"].lower().split())
         n = len(words)
         is_dup = False
-        for other, m in seen:
+        # Positive Jaccard requires at least one common word. Keep all
+        # candidates at threshold zero, where disjoint pairs also qualify.
+        candidates = ({idx for word in words for idx in postings.get(word, ())}
+                      if similarity_threshold > 0 else range(len(seen)))
+        for idx in candidates:
+            other, m = seen[idx]
             if n + m == 0:
                 continue  # both empty: old code never counted this as a duplicate
             lo, hi = (n, m) if n < m else (m, n)
@@ -91,6 +97,8 @@ def deduplicate_risks(risks: list, similarity_threshold: float = 0.7) -> list:
                 is_dup = True
                 break
         if not is_dup:
+            for word in words:
+                postings.setdefault(word, []).append(len(seen))
             seen.append((words, n))
             deduped.append(risk)
 

@@ -9,8 +9,8 @@ Architecture:
   Model:  5 independent LogisticRegression classifiers (one per risk category)
   Output: list of (category, severity, confidence) predictions
 
-The classifier was trained on 387 labeled contract clauses
-(template-augmented + canonical clauses from the knowledge base).
+The grouped release is opt-in by digest. A failed release check disables the
+ML layer rather than silently selecting the old model.
 
 Graceful degradation:
   If the model file is missing or sklearn is unavailable, classify_clause()
@@ -19,6 +19,7 @@ Graceful degradation:
 from __future__ import annotations
 
 import logging
+import os
 import pickle
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -26,12 +27,14 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 
 from backend.models import embeddings as emb
+from backend.services.risk_release import load_grouped, sha256
 
 logger = logging.getLogger("lrm.classifier")
 
 # ── Config ───────────────────────────────────────────────────────────────────
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 MODEL_PATH = _PROJECT_ROOT / "data" / "models" / "risk_classifier.pkl"
+RELEASE_PATH = MODEL_PATH.with_name("grouped_release.json")
 
 # Minimum risk probability to report (1 - P(None)). Filters out noise.
 # Tuned to avoid false positives on neutral governing-law clauses.
@@ -52,21 +55,33 @@ def _load_model() -> Optional[Dict]:
 
     _load_attempted = True
 
-    if not MODEL_PATH.exists():
-        logger.warning(f"Risk classifier model not found at {MODEL_PATH}")
-        return None
-
     try:
-        with open(MODEL_PATH, "rb") as f:
-            _model_bundle = pickle.load(f)
+        expected = os.getenv("ALRM_RISK_RELEASE_SHA256")
+        if expected is not None:
+            bundle = load_grouped(RELEASE_PATH.read_bytes(), expected, emb.encode)
+        else:
+            # Legacy mode accepts only the original local application artifact.
+            raw = MODEL_PATH.read_bytes()
+            bundle = pickle.loads(raw)
+            bundle["identity"] = {
+                "format": "sklearn-pickle", "version": bundle.get("version", "unknown"),
+                "sha256": sha256(raw), "probe_passed": False,
+                "split_id": bundle.get("split_id"),
+            }
         logger.info(
-            f"Risk classifier loaded: {len(_model_bundle['categories'])} categories, "
-            f"v{_model_bundle.get('version', '?')}"
+            f"Risk classifier loaded: {len(bundle['categories'])} categories, "
+            f"{bundle.get('version', '?')}"
         )
+        _model_bundle = bundle
         return _model_bundle
     except Exception as e:
         logger.error(f"Failed to load risk classifier: {e}")
         return None
+
+
+def model_identity():
+    bundle = _load_model()
+    return bundle["identity"] if bundle else None
 
 
 def is_available() -> bool:

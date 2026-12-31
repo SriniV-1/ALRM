@@ -132,7 +132,8 @@ def encode_texts(texts):
     return embeddings
 
 
-def train_and_evaluate(X, y_matrix, spec, folds, *, baseline=False, seed=42):
+def train_and_evaluate(X, y_matrix, spec, folds, *, baseline=False, seed=42,
+                       features="dense", return_models=False):
     """
     Train per-category classifiers with cross-validated hyperparameter
     selection and a final held-out test evaluation.
@@ -145,6 +146,10 @@ def train_and_evaluate(X, y_matrix, spec, folds, *, baseline=False, seed=42):
     from sklearn.preprocessing import LabelEncoder
     from sklearn.metrics import classification_report, precision_recall_fscore_support
 
+    if baseline:
+        features = "tfidf"
+    if features not in {"dense", "tfidf", "hybrid"}:
+        raise ValueError("Unknown risk representation")
     train, test = spec["train"], spec["test"]
     X_train, X_test = X[train], X[test]
     y_train, y_test = y_matrix[train], y_matrix[test]
@@ -153,7 +158,15 @@ def train_and_evaluate(X, y_matrix, spec, folds, *, baseline=False, seed=42):
         model = LogisticRegression(max_iter=2000, C=c, class_weight="balanced",
                                    random_state=seed, solver="lbfgs")
         # Refit vocabulary and IDF within each inner split.
-        return make_pipeline(TfidfVectorizer(), model) if baseline else model
+        if features == "hybrid":
+            from sklearn.compose import ColumnTransformer
+            from sklearn.preprocessing import FunctionTransformer
+            columns = ColumnTransformer([
+                ("lexical", TfidfVectorizer(), 0),
+                ("dense", FunctionTransformer(np.vstack), 1),
+            ], sparse_threshold=1.0)
+            return make_pipeline(columns, model)
+        return make_pipeline(TfidfVectorizer(), model) if features == "tfidf" else model
 
     log.info(f"Train: {len(X_train)} | Test: {len(X_test)}")
 
@@ -236,6 +249,8 @@ def train_and_evaluate(X, y_matrix, spec, folds, *, baseline=False, seed=42):
         classifiers[cat] = clf
         encoders[cat] = le
 
+    if return_models:
+        return classifiers, encoders, metrics
     if baseline:
         return metrics
 
@@ -437,7 +452,7 @@ def generate_canonical_clauses(texts, X, y_matrix):
     return canonicals
 
 
-def save_model(classifiers, encoders, metrics):
+def save_model(classifiers, encoders, metrics, spec):
     """Save the trained model bundle."""
     MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
 
@@ -447,7 +462,9 @@ def save_model(classifiers, encoders, metrics):
         "categories": CATEGORIES,
         "severity_classes": SEVERITY_CLASSES,
         "metrics": metrics,
-        "version": "2.0",
+        "version": "2.1",
+        "split_id": spec["split_id"],
+        "dataset_sha256": spec["dataset_sha256"],
         "calibrated": True,
     }
 
@@ -458,7 +475,7 @@ def save_model(classifiers, encoders, metrics):
     log.info(f"\nModel saved to {MODEL_PATH} ({size_kb:.1f} KB)")
 
 
-def main():
+def main(*, benchmark=False):
     print("=" * 60)
     print("RISK CLASSIFIER TRAINING")
     print("=" * 60)
@@ -500,7 +517,7 @@ def main():
     generate_canonical_clauses([texts[i] for i in train], X[train], y_matrix[train])
 
     # Save
-    save_model(classifiers, encoders, metrics)
+    save_model(classifiers, encoders, metrics, spec)
     import sklearn
     report = {
         "model": "all-MiniLM-L6-v2 + calibrated logistic regression",
@@ -514,8 +531,17 @@ def main():
     MODEL_PATH.with_name("grouped_scores.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
+    if benchmark:
+        from scripts.risk_benchmark import compare, write_vectors
+        directory = MODEL_PATH.parent
+        metadata = write_vectors(directory, X, spec)
+        compare(rows, spec, folds, X, metadata, directory,
+                dense=(classifiers, encoders, metrics), verify_live=True)
     print("=" * 60)
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--benchmark", action="store_true", help="compare features and export a checked release")
+    main(**vars(parser.parse_args()))

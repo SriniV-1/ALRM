@@ -19,3 +19,8 @@ ROADMAP.md
 # The trained risk classifier ships with the app (67KB); retrain via scripts/train_risk_classifier.py
 !data/models/risk_classifier.pkl
 CLAUDE.md
+
+# Private refit artifacts are generated locally.
+data/models/grouped_release.json
+data/models/risk_embeddings.npy
+data/models/risk_embeddings.json

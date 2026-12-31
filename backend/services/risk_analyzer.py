@@ -15,9 +15,9 @@ Architecture (v3 — fully ML-trained):
      (backend/services/explanation_engine.py)
 
 Both the ML classifier AND the semantic layer are fully ML-derived from
-the training dataset (617 labeled examples). No hand-curated rules or
-knowledge bases. Regex rules are preserved only as a FALLBACK if the
-trained model file is unavailable.
+the training dataset (617 labeled examples). In grouped mode, high-severity
+rule hits also cover categories missed by the classifier. Without a model,
+the entire rule set serves as the fallback.
 
 Graceful degradation:
   • If ML classifier unavailable → falls back to regex rules
@@ -382,6 +382,15 @@ def analyze_risks(
         if risk_classifier.is_available():
             logger.info("Using ML classifier for risk detection")
             primary_risks.extend(_classify_clauses_ml(clauses))
+            # Preserve explicit high-severity signals the grouped head can miss.
+            # Keep ablations and historical deployments unchanged.
+            if (risk_classifier.model_identity() or {}).get("probe_passed"):
+                present = {(r["clause_idx"], r["risk_type"]) for r in primary_risks}
+                for hit in regex_scan(clauses):
+                    key = (hit["clause_idx"], hit["risk_type"])
+                    if hit["severity"] == "High" and key not in present:
+                        primary_risks.append(hit)
+                        present.add(key)
         else:
             logger.info("ML classifier unavailable — falling back to regex rules")
             primary_risks.extend(regex_scan(clauses))

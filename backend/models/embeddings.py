@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import os
 import pickle
 from pathlib import Path
 from typing import List, Optional
@@ -30,6 +31,7 @@ logger = logging.getLogger("lrm.embeddings")
 
 # ── Config ────────────────────────────────────────────────────────────────────
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+MODEL_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 EMBED_DIM = 384  # all-MiniLM-L6-v2 output dim
 
 # On-disk cache for canonical clause embeddings
@@ -59,7 +61,9 @@ def get_model():
     try:
         from sentence_transformers import SentenceTransformer
         logger.info(f"Loading embedding model: {MODEL_NAME}")
-        _model = SentenceTransformer(MODEL_NAME)
+        local = os.getenv("ALRM_MINILM_PATH")
+        _model = (SentenceTransformer(local, local_files_only=True) if local
+                  else SentenceTransformer(MODEL_NAME, revision=MODEL_REVISION))
         logger.info(f"Embedding model loaded (dim={EMBED_DIM})")
         return _model
     except ImportError:
@@ -126,6 +130,7 @@ def _cache_key(texts: List[str]) -> str:
     """Stable hash of (model, canonical texts). Changing either invalidates cache."""
     h = hashlib.sha256()
     h.update(MODEL_NAME.encode("utf-8"))
+    h.update(MODEL_REVISION.encode("utf-8"))
     for t in texts:
         h.update(b"\x00")
         h.update(t.encode("utf-8"))

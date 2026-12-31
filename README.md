@@ -65,6 +65,13 @@ confidence score
 
 ## Evaluation Results
 
+[Grouped model comparisons and release checks](docs/RISK_MODELS.md) cover
+lexical, hybrid, MiniLM and legal-domain models. [External evaluation](docs/EXTERNAL.md)
+includes ACORD rankings and a blinded 500-clause risk study awaiting grades.
+The versioned grouped head is opt-in by digest. Its high-severity rule fallback
+applies only to missing clause/category pairs in the combined analyzer.
+Classifier scores below exclude those rules.
+
 ### Risk classification on generated and seed clauses
 
 <!-- risk-report -->
@@ -91,7 +98,7 @@ confidence score
 
 <!-- /risk-report -->
 
-Both experiments measure detection of any risk in each category and severity across None, Low, Medium and High. The [MiniLM refit](frontend-react/src/grouped_scores.json) and [TF-IDF baseline](frontend-react/src/risk_report.json) include per-severity support, precision, recall and F1. These are row-weighted estimates on a small synthetic and seed dataset. The [MiniLM training run](https://github.com/SriniV-1/ALRM/actions/runs/52912359123) used a temporary model. Its weights were never deployed. Independent contract performance remains unknown.
+Both experiments measure detection of any risk in each category and severity across None, Low, Medium and High. The [MiniLM refit](frontend-react/src/grouped_scores.json) and [TF-IDF baseline](frontend-react/src/risk_report.json) include per-severity support, precision, recall and F1. These are row-weighted estimates on a small synthetic and seed dataset. The [MiniLM training run](https://github.com/SriniV-1/ALRM/actions/runs/52912359123) used a temporary model. That run discarded the weights. A separate verified refit is available as an opt-in release. Independent contract performance remains unknown.
 
 | Evaluation | Evidence |
 |---|---|
@@ -115,7 +122,7 @@ Grounding score measures the fraction of extracted field values where the accomp
 
 ### Retrieval — pgvector over 18,001 chunks from 116 contracts
 
-Historical retrieval scores used similarity and extraction availability as proxies for relevance. Independently judged performance remains unmeasured.
+Historical retrieval scores used similarity and extraction availability as proxies for relevance. Independent grading of the EDGAR pilot remains open. On the separate ACORD judged pools, cross-encoder reranking reached .519 nDCG@10 versus .464 for dense search.
 
 All evaluation code is in `scripts/` and labeled datasets are in `data/eval/`. To regenerate:
 
@@ -227,7 +234,7 @@ ALRM is English-only and US law only. Scanned PDFs go through a Tesseract OCR fa
 
 **Planned improvements:**
 
-Iterate on the liability extraction prompt to target 0.85+ F1 on the expanded 86-example set. Build labeled eval sets for payment, IP, and confidentiality. Ship classifier calibration: `scripts/train_risk_classifier.py` already fits `CalibratedClassifierCV` (Platt scaling) and `tests/test_calibration.py` covers it, but `data/models/calibration_data.json` has not been generated. Chunk long documents by section instead of rejecting them at the word cap. Expand beyond SaaS MSAs to NDAs, employment agreements, and vendor contracts.
+Iterate on the liability extraction prompt to target 0.85+ F1 on the expanded 86-example set. Build labeled eval sets for payment, IP, and confidentiality. Validate calibration with independently labeled contract clauses. Chunk long documents by section instead of rejecting them at the word cap. Expand beyond SaaS MSAs to NDAs, employment agreements, and vendor contracts.
 
 ---
 
