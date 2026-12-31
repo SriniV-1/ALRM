@@ -248,6 +248,19 @@ def generate_redlines(
     try:
         raw_response = _call_llm(prompt, model=model, max_tokens=3000)
         data = checked_object(raw_response, marker, _extract_json)
+        edits = data.get("suggestions", [])
+        if not isinstance(data.get("summary", ""), str) or not isinstance(edits, list):
+            raise ValueError("Malformed edit response")
+        for edit in edits:
+            if not isinstance(edit, dict) or any(
+                value is not None and not isinstance(value, str)
+                for key, value in edit.items() if key in RedlineSuggestion.model_fields
+            ):
+                raise ValueError("Malformed edit fields")
+            original = edit.get("original_text") or ""
+            if not original.strip() or original not in clause_text:
+                raise OutputWithheld("Edit lacks a source quote")
+
     except (GroqRateLimitError, OutputWithheld):
         raise
     except Exception as e:

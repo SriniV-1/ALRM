@@ -68,6 +68,17 @@ confidence score
 ### Risk classification on generated and seed clauses
 
 <!-- risk-report -->
+
+**all-MiniLM-L6-v2 + calibrated logistic regression** · `risk-families-v1` · 483 training rows · 134 held-out rows from 30 families
+
+| Category | Risk positives | Detection P | R | F1 | Severity macro P | R | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Compliance Risk | 17 | 0.857 | 0.706 | 0.774 | 0.323 | 0.339 | 0.331 |
+| Liability Risk | 21 | 1.000 | 1.000 | 1.000 | 0.422 | 0.500 | 0.454 |
+| Privacy/Data Risk | 18 | 1.000 | 0.778 | 0.875 | 0.617 | 0.667 | 0.612 |
+| Financial Risk | 33 | 1.000 | 0.879 | 0.935 | 0.365 | 0.518 | 0.395 |
+| Contractual Ambiguity | 16 | 1.000 | 0.188 | 0.316 | 0.475 | 0.400 | 0.424 |
+
 **TF-IDF + logistic regression** · `risk-families-v1` · 483 training rows · 134 held-out rows from 30 families
 
 | Category | Risk positives | Detection P | R | F1 | Severity macro P | R | F1 |
@@ -77,9 +88,10 @@ confidence score
 | Privacy/Data Risk | 18 | 1.000 | 0.667 | 0.800 | 0.404 | 0.375 | 0.387 |
 | Financial Risk | 33 | 1.000 | 0.030 | 0.059 | 0.190 | 0.250 | 0.216 |
 | Contractual Ambiguity | 16 | 1.000 | 0.688 | 0.815 | 0.353 | 0.500 | 0.401 |
+
 <!-- /risk-report -->
 
-The offline baseline measures detection of any risk in each category and severity across None, Low, Medium and High. The [versioned results](frontend-react/src/risk_report.json) include per-severity support, precision, recall and F1. These are row-weighted estimates on a small synthetic and seed dataset. They do not measure the deployed MiniLM model or generalization to independently labeled contracts.
+Both experiments measure detection of any risk in each category and severity across None, Low, Medium and High. The [MiniLM refit](frontend-react/src/grouped_scores.json) and [TF-IDF baseline](frontend-react/src/risk_report.json) include per-severity support, precision, recall and F1. These are row-weighted estimates on a small synthetic and seed dataset. The [MiniLM training run](https://github.com/SriniV-1/ALRM/actions/runs/52912359123) used a temporary model. Its weights were never deployed. Independent contract performance remains unknown.
 
 | Evaluation | Evidence |
 |---|---|
@@ -87,7 +99,7 @@ The offline baseline measures detection of any risk in each category and severit
 | Grouped development holdout | Zero shared strings and zero shared families. Three grouped inner folds select regularization and supply out-of-fold calibration predictions. |
 | Independent contracts | Pending. Reserve separately labeled agreements by source before any final evaluation. |
 
-Run `python -m scripts.risk_split` to verify the [frozen manifest](data/training/risk_split_v1.json), then `python -m scripts.risk_report` to refresh the offline baseline and this table. The generator replays all 617 rows using the original 37 seeds. Family IDs come from generator parent positions plus reviewed seed and paraphrase links in `scripts/risk_split.py`. Exact matches merge across sources. The generator order is part of the split version. Review changes and freeze a new version before tuning. Similar wording outside these families can remain.
+Run `python -m scripts.risk_split` to verify the [frozen manifest](data/training/risk_split_v1.json), then `python -m scripts.risk_report` to refresh the offline baseline and both tables. To replace the refit results, run `python -m scripts.train_risk_classifier` in a disposable checkout, review `data/models/grouped_scores.json`, copy it into `frontend-react/src/` and regenerate the tables. The generator replays all 617 rows using the original 37 seeds. Family IDs come from generator parent positions plus reviewed seed and paraphrase links in `scripts/risk_split.py`. Exact matches merge across sources. The generator order is part of the split version. Review changes and freeze a new version before tuning. Similar wording outside these families can remain.
 
 ### Extraction — hand-labeled evaluation sets (`data/eval/`)
 

@@ -11,6 +11,7 @@ from scripts.train_risk_classifier import load_dataset, train_and_evaluate
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "frontend-react/src/risk_report.json"
+MINILM = REPORT.with_name("grouped_scores.json")
 README = ROOT / "README.md"
 BEGIN, END = "<!-- risk-report -->", "<!-- /risk-report -->"
 
@@ -32,9 +33,8 @@ def evaluate():
     }
 
 
-def render(result):
+def table(result):
     lines = [
-        BEGIN,
         f"**{result['model']}** · `{result['split_id']}` · {result['train']} training rows · "
         f"{result['test']} held-out rows from {result['test_families']} families",
         "",
@@ -47,7 +47,20 @@ def render(result):
                   for k in ("precision", "recall", "f1-score")]
         lines.append(f"| {category} | {detection['support']} | "
                      + " | ".join(f"{v:.3f}" for v in values) + " |")
-    return "\n".join(lines + [END])
+    return "\n".join(lines)
+
+
+def render(result):
+    fitted = json.loads(MINILM.read_text(encoding="utf-8"))
+    for key in ("dataset_sha256", "split_id", "train", "test", "test_families"):
+        if result[key] != fitted[key]:
+            raise ValueError(f"MiniLM report has a different {key}")
+    if set(result["scores"]) != set(fitted["scores"]):
+        raise ValueError("Risk categories differ")
+    for name, metrics in result["scores"].items():
+        if metrics["detection"]["support"] != fitted["scores"][name]["detection"]["support"]:
+            raise ValueError(f"Different support for {name}")
+    return "\n\n".join((BEGIN, table(fitted), table(result), END))
 
 
 if __name__ == "__main__":

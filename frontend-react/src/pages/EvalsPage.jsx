@@ -1,4 +1,5 @@
-import report from "../risk_report.json";
+import baseline from "../risk_report.json";
+import report from "../grouped_scores.json";
 import Masthead from "../components/Masthead.jsx";
 import Dossier from "../components/Dossier.jsx";
 import {
@@ -14,7 +15,7 @@ const EXTRACTION = [
 ];
 
 const CLASSIFIER = Object.entries(report.scores).map(([cat, scores]) => ({
-  cat, det: scores.detection_f1, sev: scores.severity_macro_f1,
+  cat, det: scores.detection_f1, sev: scores.severity_macro_f1, base: baseline.scores[cat].detection_f1,
 }));
 
 const E2E = [
@@ -76,7 +77,7 @@ export default function EvalsPage() {
             <span className="ln"><span>in <em>full.</em></span></span>
           </h1>
           <div className="ledger section-ledger">
-            <div><span className="hs-n">{report.train}</span><span className="hs-l">Baseline training rows</span></div>
+            <div><span className="hs-n">{report.train}</span><span className="hs-l">Training rows</span></div>
             <div><span className="hs-n">{report.test}</span><span className="hs-l">Held-out rows</span></div>
             <div><span className="hs-n">{report.test_families}</span><span className="hs-l">Held-out families</span></div>
             <div><span className="hs-n">8/8</span><span className="hs-l">E2E extractions succeeded</span></div>
@@ -117,21 +118,22 @@ export default function EvalsPage() {
         <section className="article">
           <div className="art-head">
             <span className="art-sec">Fig. 2</span>
-            <h2 className="art-title">Offline baseline by category</h2>
+            <h2 className="art-title">MiniLM refit by category</h2>
             <span className="art-kicker">{report.model} · {report.split_id}</span>
           </div>
           <div className="fig-frame">
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={CLASSIFIER} layout="vertical" margin={{ left: 8, right: 12, top: 14, bottom: 4 }}>
+            <ResponsiveContainer width="100%" height={310}>
+              <BarChart data={CLASSIFIER} barGap={1} layout="vertical" margin={{ left: 8, right: 12, top: 14, bottom: 4 }}>
                 <CartesianGrid horizontal={false} stroke={RULE} strokeDasharray="1 3" />
                 <YAxis type="category" dataKey="cat" width={145} tick={axisFont} stroke={RULE} interval={0} />
                 <XAxis type="number" domain={[0, 1]} tick={axisFont} stroke={RULE} />
                 <Tooltip content={<PaperTooltip fmt={(v) => Number(v).toFixed(3)} />} />
                 <Bar dataKey="det" name="Detection F1" fill={INK} barSize={14} />
+                <Bar dataKey="base" name="TF-IDF detection F1" fill={INK_3} barSize={12} />
                 <Bar dataKey="sev" name="Severity macro F1" fill={INK_2} barSize={14} />
               </BarChart>
             </ResponsiveContainer>
-            <div className="fig-caption">Red bars show detection F1 and gold bars show severity macro F1 on {report.test} held-out seed and generated clauses. The deployed MiniLM model still needs a grouped evaluation and an independent contract test.</div>
+            <div className="fig-caption">Red and green show detection F1 for MiniLM and TF-IDF respectively. Gold shows MiniLM severity macro F1 on {report.test} held-out seed and generated clauses. This refit used the frozen family split. Independent contract evaluation remains pending.</div>
           </div>
         </section>
 

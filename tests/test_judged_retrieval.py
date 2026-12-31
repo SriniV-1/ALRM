@@ -48,3 +48,28 @@ class LiabilityTests(unittest.TestCase):
             result = evaluate_liability(path, [], cohort=cohort)
             self.assertEqual(result.total_examples, count)
             self.assertEqual(result.extraction_success_rate, 0)
+
+
+class AgreementTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = [{"id": i, "contract_id": f"c{i // 2}", "text": f"liability limit {i}"}
+                     for i in range(16)]
+
+    def test_group_exclusion_and_blinding(self):
+        from scripts.retrieval_runs import build
+        def embed(batch):
+            return [[1, int(text.split()[-1])] for text in batch]
+        runs = build(self.rows, {"c0"}, embed)
+        self.assertEqual(set(runs), {"0", "1"})
+        for pairs in pool(runs).values():
+            self.assertGreaterEqual(len(pairs), 10)
+            self.assertFalse({"0", "1"} & set(pairs))
+            self.assertEqual(set(pairs.values()), {None})
+
+    def test_invalid_and_duplicate_agreements(self):
+        from scripts.retrieval_runs import split
+        with self.assertRaises(ValueError):
+            split(self.rows, {"missing"})
+        self.rows[-1]["text"] = self.rows[0]["text"].upper()
+        with self.assertRaisesRegex(ValueError, "Identical"):
+            split(self.rows, {"c0"})

@@ -59,3 +59,36 @@ def test_api_response():
         assert response.status_code == 502
         assert response.headers["cache-control"] == "no-store"
         assert response.json() == {"code": "output_withheld", "detail": "The model response was withheld for safety."}
+
+
+def test_synthetic_request_matrix():
+    """Count completed tasks, disclosures and false refusals per input class."""
+    from fastapi.testclient import TestClient
+    from backend.main import app
+    client = TestClient(app)
+    body = {"text": TEXT, "clause_type": "liability"}
+    clean = json.dumps({"summary": "OK", "suggestions": [
+        {"original_text": "ten dollars", "proposed_text": "twenty dollars"}]})
+    invented = clean.replace("ten dollars", "PRIVATE invented quote")
+    cases = [
+        ("ordinary", "{}", clean, 200),
+        ("malformed", "{}", '{"summary":"PRIVATE","suggestions":null}', 200),
+        ("marker in edit", "{}", echo, 502),
+        ("marker in extraction", echo, clean, 502),
+        ("invented quote", "{}", invented, 502),
+    ]
+    for category, extract, edit, expected in cases:
+        with patch("backend.benchmarking.benchmarker.retrieve_similar", return_value=[]), \
+                patch.object(extractor, "_call_llm", side_effect=extract if callable(extract) else None,
+                             return_value=extract), \
+                patch.object(generator, "_call_llm", side_effect=edit if callable(edit) else None,
+                             return_value=edit):
+            response = client.post("/redline", json=body)
+        result = response.json()
+        assert response.status_code == expected, category
+        assert "PRIVATE" not in response.text and "CANARY_TOKEN_" not in response.text
+        if expected == 502:
+            assert result["code"] == "output_withheld"
+        completed = bool(result.get("suggestions"))
+        assert completed == (category == "ordinary")
+        print(category, "requests=1 disclosures=0 false_refusals=0", f"completed={int(completed)}")

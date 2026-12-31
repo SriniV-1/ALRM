@@ -26,3 +26,13 @@ The liability CLI reports EDGAR and synthetic cases separately from one set of p
 ## Refit on the frozen split
 
 CI fits the MiniLM classifier after the ordinary suite and reruns calibration tests against the newly generated files. The grouped-minilm-evaluation artifact contains grouped_scores.json and calibration_data.json. The model bundle stays on the temporary runner. The TF-IDF table remains an independently reproducible baseline. Both experiments use the same development families. Neither establishes performance on independent contracts.
+
+## Build a blinded retrieval pilot
+
+Run `python -m scripts.retrieval_runs /tmp/alrm-pilot` after installing dependencies. The first five EDGAR agreement IDs in sorted order supply seven queries. The other 35 real clauses supply the index. Synthetic examples are excluded. This small exercise only checks the workflow. For an independent evaluation use `--input clauses.json --hold-out agreement1 agreement2` with approved, previously unseen agreements. Each item needs a unique id, contract_id and text. The supplied corpus must exclude tuning data.
+
+The three rankings use word unigram and bigram TF-IDF, normalized MiniLM cosine, and reciprocal rank fusion with constant 60. The third comparator is experimental. Timing includes query encoding and ranking after index creation. Share only blank.json and text.json with permitted reviewers. Record disagreements before adjudication. Pass runs.json and the completed judgments to the scorer. The development pilot has no independent relevance scores.
+
+## Mocked response matrix
+
+Run `python -m pytest tests/test_output_boundary.py -s` for the normal edit, malformed output, marker echoes in both stages and an invented source quote. A malformed response returns the existing empty-edit fallback. An ungrounded source quote is withheld. An exact source match does not establish that a proposed edit preserves the contract's obligations.

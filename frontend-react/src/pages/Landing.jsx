@@ -1,4 +1,4 @@
-import report from "../risk_report.json";
+import report from "../grouped_scores.json";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import Dossier from "../components/Dossier.jsx";
@@ -244,11 +244,11 @@ export default function Landing() {
           <div className="art-head">
             <span className="art-sec">§ III</span>
             <h2 className="art-title">Statistical appendix</h2>
-            <span className="art-kicker">Grouped holdout · offline baseline</span>
+            <span className="art-kicker">Grouped holdout · MiniLM refit</span>
           </div>
           <div className="appendix-wrap">
             <table className="appendix">
-              <caption>{report.model} · {report.split_id} · {report.test} seed and generated clauses. Production MiniLM evaluation pending.</caption>
+              <caption>{report.model} · {report.split_id} · {report.test} seed and generated clauses. Independent contract evaluation pending.</caption>
               <thead>
                 <tr>
                   <th>Risk Category</th>

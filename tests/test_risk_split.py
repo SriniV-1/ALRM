@@ -65,3 +65,16 @@ class RiskSplitTests(unittest.TestCase):
             for label in SEVERITY_CLASSES:
                 self.assertEqual(metrics["report"][label]["support"], counts[label])
             self.assertEqual(metrics["detection"]["support"], len(test) - counts["None"])
+
+    def test_refit_uses_same_support(self):
+        from scripts.risk_report import MINILM
+        fitted = json.loads(MINILM.read_text())
+        baseline = json.loads(REPORT.read_text())
+        self.assertIn("MiniLM", fitted["model"])
+        for cat, metrics in fitted["scores"].items():
+            for label in SEVERITY_CLASSES:
+                self.assertEqual(metrics["report"][label]["support"],
+                                 baseline["scores"][cat]["report"][label]["support"])
+        baseline["dataset_sha256"] = "stale"
+        with self.assertRaisesRegex(ValueError, "different dataset_sha256"):
+            render(baseline)

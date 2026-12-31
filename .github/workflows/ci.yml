@@ -44,7 +44,8 @@ jobs:
           python -m scripts.train_risk_classifier
           test -s data/models/calibration_data.json
           test -s data/models/risk_classifier.pkl
-          python -m pytest tests/test_calibration.py -v --tb=short
+          python -m pytest tests/test_calibration.py tests/test_output_boundary.py -vs --tb=short
+          python -m scripts.retrieval_runs "$RUNNER_TEMP/retrieval-pilot"
       - uses: actions/upload-artifact@v4
         with:
           name: grouped-minilm-evaluation
@@ -52,6 +53,11 @@ jobs:
           path: |
             data/models/grouped_scores.json
             data/models/calibration_data.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-pilot
+          if-no-files-found: error
+          path: ${{ runner.temp }}/retrieval-pilot/
 
   refusal-ui:
     runs-on: ubuntu-24.04
