@@ -501,6 +501,18 @@ def main():
 
     # Save
     save_model(classifiers, encoders, metrics)
+    import sklearn
+    report = {
+        "model": "all-MiniLM-L6-v2 + calibrated logistic regression",
+        "sklearn": sklearn.__version__,
+        "split_id": spec["split_id"],
+        "dataset_sha256": spec["dataset_sha256"],
+        "train": len(train), "test": len(spec["test"]),
+        "test_families": len({spec["families"][i] for i in spec["test"]}),
+        "scores": metrics,
+    }
+    MODEL_PATH.with_name("grouped_scores.json").write_text(
+        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
     print("=" * 60)
 

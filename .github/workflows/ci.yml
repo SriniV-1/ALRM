@@ -34,6 +34,25 @@ jobs:
           SUPABASE_KEY: stub-key-for-ci
         run: python -m pytest tests/ -v --tb=short
 
+      - name: Refit MiniLM classifier and verify the generated calibration files
+        env:
+          OMP_NUM_THREADS: "2"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: |
+          python -m scripts.train_risk_classifier
+          test -s data/models/calibration_data.json
+          test -s data/models/risk_classifier.pkl
+          python -m pytest tests/test_calibration.py -v --tb=short
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grouped-minilm-evaluation
+          if-no-files-found: error
+          path: |
+            data/models/grouped_scores.json
+            data/models/calibration_data.json
+
   refusal-ui:
     runs-on: ubuntu-24.04
     timeout-minutes: 12

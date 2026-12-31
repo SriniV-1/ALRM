@@ -22,3 +22,7 @@ The extractor and redline generator reject echoes of a per-request marker before
 ## Extraction and editing
 
 The liability CLI reports EDGAR and synthetic cases separately from one set of predictions. Live evaluation may call a configured provider. Keep source-quote checks separate from substantive legal correctness. For edits, have authorized reviewers independently label missed exceptions, changed obligations and unsupported suggestions without seeing the system identity. Retain disagreements and report counts with denominators. No independent editing or ranking results are claimed here.
+
+## Refit on the frozen split
+
+CI fits the MiniLM classifier after the ordinary suite and reruns calibration tests against the newly generated files. The grouped-minilm-evaluation artifact contains grouped_scores.json and calibration_data.json. The model bundle stays on the temporary runner. The TF-IDF table remains an independently reproducible baseline. Both experiments use the same development families. Neither establishes performance on independent contracts.
