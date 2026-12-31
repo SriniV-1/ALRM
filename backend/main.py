@@ -19,6 +19,7 @@ import structlog
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from backend.extraction.output_policy import OutputWithheld
 from pydantic import BaseModel, Field
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -88,6 +89,15 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+@app.exception_handler(OutputWithheld)
+async def _withhold_output(request: Request, exc: OutputWithheld):
+    return JSONResponse(
+        status_code=502,
+        content={"code": "output_withheld", "detail": "The model response was withheld for safety."},
+        headers={"Cache-Control": "no-store"},
+    )
+
 
 app.state.limiter = limiter
 async def _rate_limited(request, exc):
@@ -595,6 +605,8 @@ def benchmark_clause(request: Request, body: BenchmarkRequest):
         from backend.benchmarking.benchmarker import benchmark_clause as _benchmark
         result = _benchmark(body.text, clause_type=clause_type)
         return result
+    except OutputWithheld:
+        raise
     except GroqRateLimitError as e:
         raise _groq_busy(e)
     except Exception as e:
@@ -645,6 +657,8 @@ def generate_redlines(request: Request, body: RedlineRequest):
         benchmark = _benchmark(body.text, clause_type=clause_type)
         result = _generate(body.text, benchmark)
         return result
+    except OutputWithheld:
+        raise
     except GroqRateLimitError as e:
         raise _groq_busy(e)
     except Exception as e:

@@ -8,19 +8,19 @@ import Dossier from "../components/Dossier.jsx";
 const RESULTS = [
   { challenge: "Classify risk without leaning on an LLM's mood",
     solution: "Ensemble of 5 independent LogisticRegression models over MiniLM-L6 embeddings",
-    figure: "0.965 avg detection F1" },
+    figure: "4 severity classes" },
   { challenge: "Ground every extracted field in the contract's actual words",
     solution: "Pydantic schemas force a verbatim source_text per field, validated as a substring",
-    figure: "grounding 0.95–1.00" },
+    figure: "3 labeled sets" },
   { challenge: "Benchmark a clause against the market, not opinion",
     solution: "pgvector retrieval over 18,001 chunks from 116 real SEC EDGAR EX-10 filings",
-    figure: "MRR@5 0.917 · NDCG@5 0.987" },
+    figure: "Cosine similarity" },
   { challenge: "Make redlines defensible",
     solution: "Every suggested edit must cite a market statistic computed from structured extractions",
     figure: "5 cited filings per run · 8/8 e2e" },
   { challenge: "Survive provider outages and hostile uploads",
     solution: "3-provider LLM router with circuit breaker; allowlist + magic-byte + size validation; prompt-injection test suite",
-    figure: "49 pytest suites in CI" },
+    figure: "pytest in CI" },
 ];
 
 const STACK = [
@@ -53,8 +53,8 @@ export default function OverviewPage() {
           <div className="ledger section-ledger">
             <div><span className="hs-n">18,001</span><span className="hs-l">EDGAR clause chunks</span></div>
             <div><span className="hs-n">116</span><span className="hs-l">real filed contracts</span></div>
-            <div><span className="hs-n">0.965</span><span className="hs-l">avg detection F1</span></div>
-            <div><span className="hs-n">49</span><span className="hs-l">pytest suites in CI</span></div>
+            <div><span className="hs-n">5</span><span className="hs-l">risk categories</span></div>
+            <div><span className="hs-n">6</span><span className="hs-l">extraction schemas</span></div>
           </div>
         </section>
 

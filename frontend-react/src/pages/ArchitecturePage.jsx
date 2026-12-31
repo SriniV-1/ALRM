@@ -16,23 +16,23 @@ const STAGES = [
   {
     n: "II", title: "Classification", kicker: "five trained editors",
     summary: "Five independent LogisticRegression models — one per risk category — read the clause over MiniLM-L6 embeddings.",
-    detail: "An ensemble of five binary classifiers over 384-dim sentence embeddings, not a general-purpose LLM call. Each returns detection, severity, and confidence with the exact flagged text. Regex fallback keeps the product alive if the model file is missing.",
+    detail: "An ensemble of five severity classifiers over 384-dim sentence embeddings, not a general-purpose LLM call. Each returns detection, severity, and confidence with the exact flagged text. Regex fallback keeps the product alive if the model file is missing.",
     files: "backend/ml/classifier.py",
-    stats: ["0.965 avg detection F1", "5-fold CV", "graceful regex fallback"],
+    stats: ["5 categories", "4 severity classes", "graceful regex fallback"],
   },
   {
     n: "III", title: "Retrieval", kicker: "the morgue file",
     summary: "pgvector pulls the most similar clauses from 18,001 chunks of real SEC EDGAR EX-10 filings.",
     detail: "Embeddings live in Supabase next to the relational data, so one match_clauses() RPC does cosine similarity over IVFFlat and joins extraction results in a single query — no separate vector service.",
     files: "backend/corpus/retrieval.py",
-    stats: ["MRR@5 0.917", "NDCG@5 0.987", "0.243 s avg query"],
+    stats: ["cosine similarity", "116 contracts"],
   },
   {
     n: "IV", title: "Extraction", kicker: "verbatim or nothing",
     summary: "Six clause-type schemas force every extracted field to carry a verbatim source quote.",
-    detail: "Pydantic schemas enforce a source_text on every field, validated as a substring of the input. Per-field F1 (0.76–0.97) and grounding (0.95–1.00) are measured against hand-labeled sets — drift from the contract's actual words is a tracked metric, not a vibe.",
+    detail: "Pydantic schemas enforce a source_text on every field, validated as a substring of the input. Three clause types have labeled evaluation sets.",
     files: "backend/extraction/ · backend/extraction/eval.py",
-    stats: ["6 schemas", "grounding 0.95–1.00", "per-field F1 tracked"],
+    stats: ["6 schemas", "3 labeled sets", "per-field F1 tracked"],
   },
   {
     n: "V", title: "Benchmarking", kicker: "against the market, not opinion",
@@ -61,7 +61,7 @@ export default function ArchitecturePage() {
           <div className="dateline-row">
             <span>How the Monitor is made</span>
             <span>FastAPI · Supabase/pgvector · React</span>
-            <span>49 pytest suites in CI</span>
+            <span>pytest tests in CI</span>
           </div>
           <h1 className="headline headline-section">
             <span className="ln"><span>From raw clause</span></span>
@@ -130,7 +130,7 @@ export default function ArchitecturePage() {
               <div>
                 <div className="fac-kicker">Delivery</div>
                 <h3 className="fac-title">Vercel + Hugging Face</h3>
-                <p className="fac-body">React 18 + Vite on Vercel; Dockerized backend on HF Spaces. CI runs 49 pytest suites including the prompt-injection battery on every push.</p>
+                <p className="fac-body">React 18 + Vite on Vercel; Dockerized backend on HF Spaces. CI runs pytest tests including the prompt-injection battery on every push.</p>
               </div>
             </article>
           </div>

@@ -99,10 +99,8 @@ def compute_ece(y_true, y_prob, n_bins=10):
     return round(float(ece), 4), bucket_data
 
 
-def load_dataset():
+def load_dataset(data):
     """Load the training dataset and extract texts + label matrices."""
-    with open(DATASET_PATH) as f:
-        data = json.load(f)
 
     texts = [d["text"] for d in data]
 
@@ -134,22 +132,28 @@ def encode_texts(texts):
     return embeddings
 
 
-def train_and_evaluate(X, y_matrix, test_size=0.2, seed=42):
+def train_and_evaluate(X, y_matrix, spec, folds, *, baseline=False, seed=42):
     """
     Train per-category classifiers with cross-validated hyperparameter
     selection and a final held-out test evaluation.
     """
-    from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
+    from sklearn.model_selection import cross_val_score
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.pipeline import make_pipeline
     from sklearn.linear_model import LogisticRegression
     from sklearn.calibration import CalibratedClassifierCV
     from sklearn.preprocessing import LabelEncoder
-    from sklearn.metrics import classification_report, f1_score
+    from sklearn.metrics import classification_report, precision_recall_fscore_support
 
-    # Stratified split — use the first category's labels for stratification
-    primary_labels = y_matrix[:, 0]
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y_matrix, test_size=test_size, random_state=seed, stratify=primary_labels
-    )
+    train, test = spec["train"], spec["test"]
+    X_train, X_test = X[train], X[test]
+    y_train, y_test = y_matrix[train], y_matrix[test]
+
+    def estimator(c):
+        model = LogisticRegression(max_iter=2000, C=c, class_weight="balanced",
+                                   random_state=seed, solver="lbfgs")
+        # Refit vocabulary and IDF within each inner split.
+        return make_pipeline(TfidfVectorizer(), model) if baseline else model
 
     log.info(f"Train: {len(X_train)} | Test: {len(X_test)}")
 
@@ -173,13 +177,8 @@ def train_and_evaluate(X, y_matrix, test_size=0.2, seed=42):
         # Hyperparameter search over C values using cross-validation
         best_c, best_cv_score = 1.0, 0.0
         for c_val in [0.1, 0.5, 1.0, 5.0, 10.0]:
-            clf_trial = LogisticRegression(
-                max_iter=2000, C=c_val, class_weight="balanced",
-                random_state=seed, solver="lbfgs",
-            )
-            cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
-            scores = cross_val_score(clf_trial, X_train, y_enc_train, cv=cv,
-                                     scoring="f1_macro")
+            scores = cross_val_score(estimator(c_val), X_train, y_enc_train,
+                                     cv=folds, scoring="f1_macro", error_score="raise")
             mean_score = scores.mean()
             if mean_score > best_cv_score:
                 best_cv_score = mean_score
@@ -188,14 +187,10 @@ def train_and_evaluate(X, y_matrix, test_size=0.2, seed=42):
         log.info(f"  Best C={best_c} (CV macro F1={best_cv_score:.3f})")
 
         # Train final classifier with best C, wrapped in Platt scaling
-        base_clf = LogisticRegression(
-            max_iter=2000,
-            C=best_c,
-            class_weight="balanced",
-            random_state=seed,
-            solver="lbfgs",
-        )
-        clf = CalibratedClassifierCV(base_clf, method="sigmoid", cv=5)
+        # Pool group-disjoint out-of-fold predictions for sigmoid calibration.
+        # Individual validation folds can lack a rare severity class.
+        clf = CalibratedClassifierCV(estimator(best_c), method="sigmoid",
+                                     cv=folds, ensemble=False)
         clf.fit(X_train, y_enc_train)
 
         # Evaluate on held-out test set
@@ -214,12 +209,15 @@ def train_and_evaluate(X, y_matrix, test_size=0.2, seed=42):
         # Binary detection: did the model correctly identify "has risk" vs "no risk"?
         y_binary_true = (y_col_test != "None").astype(int)
         y_binary_pred = (y_pred_labels != "None").astype(int)
-        detection_f1 = f1_score(y_binary_true, y_binary_pred, zero_division=0)
-
-        # Macro F1 across all severity classes
-        macro_f1 = f1_score(y_enc_test, y_pred, average="macro", zero_division=0)
+        precision, recall, detection_f1, support = precision_recall_fscore_support(
+            y_binary_true, y_binary_pred, labels=[1], zero_division=0
+        )
+        detection_f1 = detection_f1[0]
+        macro_f1 = report["macro avg"]["f1-score"]
 
         metrics[cat] = {
+            "detection": {"support": int(support[0]), "precision": float(precision[0]),
+                          "recall": float(recall[0]), "f1-score": float(detection_f1)},
             "detection_f1": round(detection_f1, 3),
             "severity_macro_f1": round(macro_f1, 3),
             "best_C": best_c,
@@ -237,6 +235,9 @@ def train_and_evaluate(X, y_matrix, test_size=0.2, seed=42):
 
         classifiers[cat] = clf
         encoders[cat] = le
+
+    if baseline:
+        return metrics
 
     # ── Compute calibration data across all categories ──
     calibration_info = {}
@@ -463,14 +464,16 @@ def main():
     print("=" * 60)
 
     # Load data
-    texts, y_matrix = load_dataset()
+    from scripts.risk_split import load_split
+    rows, spec, folds = load_split()
+    texts, y_matrix = load_dataset(rows)
     log.info(f"Dataset: {len(texts)} examples, {len(CATEGORIES)} categories")
 
     # Encode
     X = encode_texts(texts)
 
     # Train and evaluate
-    classifiers, encoders, metrics, splits = train_and_evaluate(X, y_matrix)
+    classifiers, encoders, metrics, splits = train_and_evaluate(X, y_matrix, spec, folds)
 
     # Summary
     print("\n" + "=" * 60)
@@ -493,7 +496,8 @@ def main():
     print(f"  Average severity macro F1: {avg_sev:.3f}")
 
     # Generate canonical clauses for semantic layer (replaces hand-curated KB)
-    generate_canonical_clauses(texts, X, y_matrix)
+    train = spec["train"]
+    generate_canonical_clauses([texts[i] for i in train], X[train], y_matrix[train])
 
     # Save
     save_model(classifiers, encoders, metrics)

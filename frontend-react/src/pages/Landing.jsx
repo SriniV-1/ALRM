@@ -1,3 +1,4 @@
+import report from "../risk_report.json";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import Dossier from "../components/Dossier.jsx";
@@ -5,7 +6,7 @@ import Dossier from "../components/Dossier.jsx";
 const STATS = [
   { value: 116,   decimals: 0, label: "EDGAR Contracts" },
   { value: 18001, decimals: 0, label: "Clause Chunks" },
-  { value: 0.965, decimals: 3, label: "Avg Detection F1" },
+  { value: 5, decimals: 0, label: "Risk Categories" },
   { value: 6,     decimals: 0, label: "Clause Categories" },
 ];
 
@@ -13,17 +14,17 @@ const FACULTIES = [
   {
     no: "01", kicker: "ML Risk Classification", title: "Five-category risk scoring",
     body: "An ensemble of five independent logistic-regression models over MiniLM-L6 sentence embeddings — not a general-purpose LLM. Detects Liability, Financial, Privacy, Compliance, and Contractual-Ambiguity risk with per-category severity and source attribution.",
-    measure: "0.965 avg detection F1",
+    measure: "4 severity classes",
   },
   {
     no: "02", kicker: "Structured Extraction", title: "Field-level parsing, grounded",
-    body: "Each of six clause types has a dedicated schema whose every field carries a verbatim source quote, enforced in the prompt and validated at the schema level. Measured per-field F1 against hand-labeled evaluation sets.",
+    body: "Each of six clause types has a dedicated schema whose every field carries a verbatim source quote, enforced in the prompt and validated at the schema level. Three clause types have labeled evaluation sets.",
     measure: "6 clause types",
   },
   {
     no: "03", kicker: "Market Benchmarking", title: "EDGAR percentile ranking",
     body: "pgvector retrieves the most similar clauses from 18,001 chunks of real SEC EX-10 filings, then computes field distributions so your clause is placed against the market rather than against opinion.",
-    measure: "MRR@5 = 0.917",
+    measure: "Cosine similarity",
   },
   {
     no: "04", kicker: "Grounded Redlines", title: "Citation-backed edits",
@@ -37,14 +38,6 @@ const PROCEDURE = [
   { n: "ii",  title: "Risk analysis",   body: "The ML classifier scores five risk categories with severity ratings, confidence, and the exact flagged text." },
   { n: "iii", title: "Market benchmark", body: "pgvector retrieves similar clauses from 116 EDGAR contracts and computes field distributions against the market." },
   { n: "iv",  title: "Redline",          body: "The model returns two to four edits, each citing a specific market statistic from a real SEC filing." },
-];
-
-const APPENDIX = [
-  { cat: "Privacy / Data Risk",   det: "1.000", sev: "1.000", cv: "0.994" },
-  { cat: "Financial Risk",        det: "0.980", sev: "0.984", cv: "0.955" },
-  { cat: "Contractual Ambiguity", det: "0.977", sev: "0.980", cv: "0.957" },
-  { cat: "Liability Risk",        det: "0.941", sev: "0.830", cv: "0.959" },
-  { cat: "Compliance Risk",       det: "0.927", sev: "0.966", cv: "0.979" },
 ];
 
 const Arrow = () => (
@@ -251,34 +244,28 @@ export default function Landing() {
           <div className="art-head">
             <span className="art-sec">§ III</span>
             <h2 className="art-title">Statistical appendix</h2>
-            <span className="art-kicker">Risk classifier · 5-fold CV</span>
+            <span className="art-kicker">Grouped holdout · offline baseline</span>
           </div>
           <div className="appendix-wrap">
             <table className="appendix">
-              <caption>Table 1 — Per-category performance over 617 labeled clauses.</caption>
+              <caption>{report.model} · {report.split_id} · {report.test} seed and generated clauses. Production MiniLM evaluation pending.</caption>
               <thead>
                 <tr>
                   <th>Risk Category</th>
                   <th>Detection F1</th>
                   <th>Severity Macro F1</th>
-                  <th>CV Score</th>
+                  <th>Risk positives</th>
                 </tr>
               </thead>
               <tbody>
-                {APPENDIX.map((r) => (
-                  <tr key={r.cat}>
-                    <td>{r.cat}</td>
-                    <td><span className="fig-strong">{r.det}</span></td>
-                    <td>{r.sev}</td>
-                    <td>{r.cv}</td>
+                {Object.entries(report.scores).map(([cat, r]) => (
+                  <tr key={cat}>
+                    <td>{cat}</td>
+                    <td><span className="fig-strong">{r.detection_f1.toFixed(3)}</span></td>
+                    <td>{r.severity_macro_f1.toFixed(3)}</td>
+                    <td>{r.detection.support}</td>
                   </tr>
                 ))}
-                <tr className="row-avg">
-                  <td>Average</td>
-                  <td><span className="fig-strong">0.965</span></td>
-                  <td>0.952</td>
-                  <td>—</td>
-                </tr>
               </tbody>
             </table>
           </div>
@@ -295,7 +282,7 @@ export default function Landing() {
             <p className="set-in">
               Set in Fraunces &amp; Newsreader.<br />
               Corpus: 116 SEC EDGAR EX-10 filings.<br />
-              Retrieval: pgvector · MRR@5 0.917.
+              Retrieval via pgvector.
             </p>
           </div>
         </section>

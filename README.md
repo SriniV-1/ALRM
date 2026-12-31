@@ -4,7 +4,7 @@ ML-based risk classification across 5 categories, structured extraction from 6 c
 
 **[Live demo →](https://legal-risk-mapper.vercel.app)**
 
-What separates ALRM from a typical contract analysis project: the risk classifier is a trained ensemble of 5 independent LogisticRegression models over sentence embeddings — not API calls to a general-purpose LLM. The EDGAR corpus is 18,001 clause chunks scraped directly from SEC EX-10 exhibits, not synthetic data. Each of the 6 extraction categories has a hand-labeled evaluation set and a measured F1 score. And redline suggestions are constrained to cite specific market statistics ("73% of similar contracts include X") derived from structured extractions over the corpus, not LLM legal opinion.
+What separates ALRM from a typical contract analysis project: the risk classifier is a trained ensemble of 5 independent LogisticRegression models over sentence embeddings — not API calls to a general-purpose LLM. The EDGAR corpus is 18,001 clause chunks scraped directly from SEC EX-10 exhibits, not synthetic data. Governing law, termination and liability have labeled extraction sets. And redline suggestions are constrained to cite specific market statistics ("73% of similar contracts include X") derived from structured extractions over the corpus, not LLM legal opinion.
 
 ---
 
@@ -53,11 +53,11 @@ flagged snippet,
 confidence score
 ```
 
-**Pipeline 1 — Risk Classification.** Five independent binary classifiers rather than a single multi-label model because each category has different class balance, different regularization requirements (C values range from 5.0 to 10.0 across categories), and threshold tuning that needs to happen per-category. A semantic similarity layer runs in parallel using cosine distance against 30 auto-generated canonical clause embeddings (cluster centroids from training data). When both layers flag the same clause for the same category, they merge into a single boosted-confidence result. Graceful degradation: if the pkl file is missing, the system falls back to regex rules; if sentence-transformers fails to load, the semantic layer is silently disabled.
+**Pipeline 1 — Risk Classification.** Five independent four-class logistic regressions predict severity per category. A semantic similarity layer runs in parallel using cosine distance against 30 auto-generated canonical clause embeddings (cluster centroids from training data). When both layers flag the same clause for the same category, they merge into a single boosted-confidence result. Graceful degradation: if the pkl file is missing, the system falls back to regex rules; if sentence-transformers fails to load, the semantic layer is silently disabled.
 
 **Pipeline 2 — Structured Extraction.** Each of the 6 clause types has a dedicated Pydantic schema with every factual field accompanied by a `source_text` field requiring a verbatim quote. This is not optional — it is enforced in the prompt as a critical rule and validated at the schema level. Groq's openai/gpt-oss-120b handles inference because the 8B model produces meaningful false positives on fields like `is_mutual` and `has_pre_existing_ip_carveout` where context sensitivity matters. The LLM router uses Groq when `GROQ_API_KEY` is set and falls back to local Ollama otherwise — same prompts and schemas on both. The Groq model is selected by `LRM_GROQ_MODEL` (default `openai/gpt-oss-120b`, OpenAI's open-weights model served by Groq).
 
-**Pipeline 3 — Benchmarking.** pgvector over Pinecone because the structured extraction data already lives in Supabase — co-locating the vector index with the relational data eliminates a service dependency and enables joining on extraction results in a single query. The `match_clauses()` Postgres RPC function handles cosine similarity over 18,001 384-dim vectors using IVFFlat. Percentile calculation: for a boolean field with 73% market prevalence, a user clause that has the feature is at the 73rd percentile; one that lacks it is at the 27th percentile. Retrieval quality: MRR@5 of 0.917.
+**Pipeline 3 — Benchmarking.** pgvector over Pinecone because the structured extraction data already lives in Supabase — co-locating the vector index with the relational data eliminates a service dependency and enables joining on extraction results in a single query. The `match_clauses()` Postgres RPC function handles cosine similarity over 18,001 384-dim vectors using IVFFlat. Percentile calculation: for a boolean field with 73% market prevalence, a user clause that has the feature is at the 73rd percentile; one that lacks it is at the 27th percentile.
 
 **Pipeline 4 — Redline Generation.** The prompt receives a formatted market context block containing field distributions, user percentile rankings, and 3 cited examples with their extracted fields. The LLM is explicitly constrained: every suggestion must cite a specific market statistic, `original_text` must be an exact quote from the clause, `proposed_text` must be a concrete replacement. This constraint exists because "you should consider adding X" is not useful to a lawyer. "X appears in 81% of similar contracts; your clause lacks it" is.
 
@@ -65,18 +65,29 @@ confidence score
 
 ## Evaluation Results
 
-### Risk Classification — 617 labeled examples, 5-fold cross-validation
+### Risk classification on generated and seed clauses
 
-| Category               | Detection F1 | Severity Macro F1 | CV Score |
-|------------------------|:------------:|:-----------------:|:--------:|
-| Privacy/Data Risk      | 1.000        | 1.000             | 0.994    |
-| Financial Risk         | 0.980        | 0.984             | 0.955    |
-| Contractual Ambiguity  | 0.977        | 0.980             | 0.957    |
-| Liability Risk         | 0.941        | 0.830             | 0.959    |
-| Compliance Risk        | 0.927        | 0.966             | 0.979    |
-| **Average**            | **0.965**    | **0.952**         | —        |
+<!-- risk-report -->
+**TF-IDF + logistic regression** · `risk-families-v1` · 483 training rows · 134 held-out rows from 30 families
 
-Regularization parameter C was cross-validated independently per category. Per-category reports (precision, recall, F1 by severity level) are stored in `data/models/risk_classifier.pkl` under the `metrics` key.
+| Category | Risk positives | Detection P | R | F1 | Severity macro P | R | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Compliance Risk | 17 | 1.000 | 0.706 | 0.828 | 0.601 | 0.594 | 0.535 |
+| Liability Risk | 21 | 1.000 | 0.524 | 0.688 | 0.480 | 0.500 | 0.489 |
+| Privacy/Data Risk | 18 | 1.000 | 0.667 | 0.800 | 0.404 | 0.375 | 0.387 |
+| Financial Risk | 33 | 1.000 | 0.030 | 0.059 | 0.190 | 0.250 | 0.216 |
+| Contractual Ambiguity | 16 | 1.000 | 0.688 | 0.815 | 0.353 | 0.500 | 0.401 |
+<!-- /risk-report -->
+
+The offline baseline measures detection of any risk in each category and severity across None, Low, Medium and High. The [versioned results](frontend-react/src/risk_report.json) include per-severity support, precision, recall and F1. These are row-weighted estimates on a small synthetic and seed dataset. They do not measure the deployed MiniLM model or generalization to independently labeled contracts.
+
+| Evaluation | Evidence |
+|---|---|
+| Legacy seed-42 row holdout | 56 of 124 test rows matched training text across 47 distinct strings. The historical detection score is withdrawn. |
+| Grouped development holdout | Zero shared strings and zero shared families. Three grouped inner folds select regularization and supply out-of-fold calibration predictions. |
+| Independent contracts | Pending. Reserve separately labeled agreements by source before any final evaluation. |
+
+Run `python -m scripts.risk_split` to verify the [frozen manifest](data/training/risk_split_v1.json), then `python -m scripts.risk_report` to refresh the offline baseline and this table. The generator replays all 617 rows using the original 37 seeds. Family IDs come from generator parent positions plus reviewed seed and paraphrase links in `scripts/risk_split.py`. Exact matches merge across sources. The generator order is part of the split version. Review changes and freeze a new version before tuning. Similar wording outside these families can remain.
 
 ### Extraction — hand-labeled evaluation sets (`data/eval/`)
 
@@ -84,7 +95,7 @@ Regularization parameter C was cross-validated independently per category. Per-c
 |-----------------|:-------------:|:------------:|:-------------------:|:-------------:|
 | Governing Law   | 0.971         | 100%         | 1.000               | 35            |
 | Termination     | 0.881         | 94.3%        | 0.973               | 35            |
-| Liability       | 0.762         | 97.6%        | 0.975               | 86*           |
+| Liability       | 0.762         | 97.6%        | 0.975               | 42*           |
 
 \* The liability set was expanded from 42 to 86 examples after these numbers were recorded; re-run `python -m backend.extraction.eval liability` to refresh them. Payment, IP, and Confidentiality extraction run in production but **do not yet have labeled evaluation sets** — no F1 is claimed for them.
 
@@ -92,18 +103,14 @@ Grounding score measures the fraction of extracted field values where the accomp
 
 ### Retrieval — pgvector over 18,001 chunks from 116 contracts
 
-| Metric             | Value  |
-|--------------------|--------|
-| MRR@5              | 0.917  |
-| NDCG@5             | 0.987  |
-| Avg query latency  | 0.243s |
+Historical retrieval scores used similarity and extraction availability as proxies for relevance. Independently judged performance remains unmeasured.
 
 All evaluation code is in `scripts/` and labeled datasets are in `data/eval/`. To regenerate:
 
 ```bash
 python -m backend.extraction.eval liability        # or: termination | governing_law
-python -m scripts.eval_retrieval
-python -m scripts.eval_classifier
+python -m scripts.eval_retrieval --help  # see docs/EVALUATION.md for blinded judgments
+python -m scripts.risk_report
 ```
 
 ---
@@ -182,9 +189,9 @@ Swagger docs at `/docs` when running locally.
 
 ## Key Technical Decisions
 
-**5 independent binary classifiers over one multi-label model.** Each risk category has different class balance and different optimal regularization. Per-category classifiers allow independent threshold tuning, produce cleaner per-category probability scores, and fail gracefully — if one category's training data is insufficient, the other four classifiers are unaffected. In practice, C values vary from 5.0 (Privacy/Data, Financial) to 10.0 (Compliance, Liability, Ambiguity) across categories, which a single model could not accommodate.
+**Five category models.** Each predicts None, Low, Medium or High. Separate models allow regularization to vary across risk categories while keeping the same family boundaries for all five tasks.
 
-**Source-text grounding on every extracted field.** Every boolean field in the 6 Pydantic schemas has a companion `source_text` field. The extraction prompt enforces this as a critical rule, and grounding scores are measured in eval (0.953–1.000 across categories). Legal professionals do not act on ungrounded output — a claim that a contract "has_carve_outs: true" is only useful if it cites the exact contract language that supports the claim.
+**Source-text grounding on every extracted field.** Every boolean field in the 6 Pydantic schemas has a companion `source_text` field. The extraction prompt enforces this as a critical rule, and the historical evaluation reports grounding for the three labeled clause types. Legal professionals do not act on ungrounded output — a claim that a contract "has_carve_outs: true" is only useful if it cites the exact contract language that supports the claim.
 
 **pgvector over a dedicated vector database.** The structured extraction data already lives in Supabase. Co-locating the vector index eliminates an additional service dependency, allows SQL joins between similarity search results and `structured_extractions` in a single Postgres RPC call, and avoids paying for a separate managed vector store. At 18,001 384-dim vectors, IVFFlat performs adequately with 0.243s average query latency.
 
@@ -198,11 +205,11 @@ Swagger docs at `/docs` when running locally.
 
 **Current limitations:**
 
-The corpus extraction coverage is uneven across clause types. Governing law (81%), termination (69%), liability (49%) and confidentiality (41%) have substantial structured extraction data; IP and payment are barely covered (under 3%). Benchmarking results for low-coverage types return smaller market samples and less reliable distributions than governing law and liability.
+The corpus extraction coverage is uneven across clause types. Governing law (81%), liability (49%) and confidentiality (41%) have substantial structured extraction data; the termination counts differ between historical snapshots. IP and payment have under 3% coverage. Benchmarking results for low-coverage types return smaller market samples and less reliable distributions than governing law and liability.
 
 The corpus was extracted with Ollama 8B locally; user clauses are extracted with Groq 70B. These models have different extraction tendencies, which causes occasional cross-model inconsistencies where a field appears in the user extraction but rarely in the corpus extractions. The correct fix is to re-extract the corpus with the same model used at inference time.
 
-Liability extraction F1 is 0.762 — the lowest category and the one with the most legal consequence. The weak fields are `consequential_excluded` (0.762 in the per-field breakdown) and `is_mutual` (which requires understanding whether both parties are subject to the same limitations). Both need more labeled examples and prompt iteration.
+Historical liability extraction F1 on 42 examples was 0.762 — the lowest category and the one with the most legal consequence. The weak fields are `consequential_excluded` (0.762 in the per-field breakdown) and `is_mutual` (which requires understanding whether both parties are subject to the same limitations). Both need more labeled examples and prompt iteration.
 
 ALRM is English-only and US law only. Scanned PDFs go through a Tesseract OCR fallback, which is slower and less accurate than native text extraction. The free HF Spaces tier may sleep after inactivity; the frontend calls `/warmup` on open to overlap the 10–30s model load with the user pasting text. Groq's free tier is the binding constraint on the LLM routes (8,000 tokens/minute, ~1,000 requests/day), which is why benchmarking and redlines cap input at 3,000 words.
 
@@ -260,7 +267,7 @@ The app will be available at `http://localhost:5173`. Set `VITE_API_BASE_URL` in
 python -m pytest tests/ -v
 ```
 
-271 tests across 18 files: API integration, auth/JWT/roles, input limits, upload security (magic bytes, size caps), prompt-injection defenses, OCR fallback, circuit breaker, cache, metrics, calibration, ablation, comparison, schema validation, risk quality. Tests stub Supabase and do not require a live database.
+The test suite covers API integration, auth/JWT/roles, input limits, upload security (magic bytes, size caps), prompt-injection defenses, OCR fallback, circuit breaker, cache, metrics, calibration, ablation, comparison, schema validation, risk quality. Tests stub Supabase and do not require a live database.
 
 **Run extraction eval:**
 
@@ -326,7 +333,7 @@ legal-risk-mapper/
 │   ├── train_risk_classifier.py     # Train 5 LR classifiers (+ CalibratedClassifierCV) + generate canonicals
 │   ├── ablation_study.py            # Layer ablation (regex / ML / semantic / merge)
 │   ├── eval_classifier.py           # ML vs regex comparison
-│   └── eval_retrieval.py            # MRR@5 / NDCG@5 retrieval eval
+│   └── eval_retrieval.py            # pooled recall and nDCG at 10
 ├── tests/                           # 271 pytest tests, 18 files (see "Run tests")
 ├── frontend-react/                  # React 18 + Vite frontend (the live one)
 │   ├── src/api/client.js            # All API calls
