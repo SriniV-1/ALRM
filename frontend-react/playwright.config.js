@@ -35,12 +35,12 @@ export default defineConfig({
 
   /* Start both frontend and backend dev servers before tests */
   webServer: [
-    {
-      command: "cd ../backend && python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000",
+    ...(process.env.MOCK_API === "1" ? [] : [{
+      command: "cd .. && python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000",
       url: "http://localhost:8000/health",
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,
-    },
+    }]),
     {
       command: "npm run dev",
       url: "http://localhost:5173",

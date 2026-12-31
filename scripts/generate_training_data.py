@@ -4,11 +4,10 @@ Training Data Generator for Risk Classifier
 Generates a labeled dataset for training a multi-label risk classifier.
 
 Strategy:
-  1. Use the 40 canonical clauses from risk_knowledge_base.py as seeds
+  1. Use the original 37 canonical seeds, independent of model output
   2. Define template banks for each risk category with variable slots
   3. Fill slots with random values to create diverse variations
   4. Generate neutral/negative examples from boilerplate contract language
-  5. Optionally label real EDGAR chunks via the regex system
 
 Output: data/training/risk_dataset.json
 Format: [{"text": "...", "labels": {"Compliance Risk": "High", ...}, "source": "..."}]
@@ -18,9 +17,8 @@ Usage:
 """
 import json
 import random
-import sys
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List
 
 # ── Slot variables for template filling ──────────────────────────────────────
 
@@ -83,17 +81,19 @@ def _compliance_templates() -> List[dict]:
         lambda: f"The Services are designed to assist {_r(COUNTERPARTIES)} in meeting its compliance obligations, but do not guarantee compliance with any specific regulation.",
     ]
 
-    for t in high_templates:
+    for index, t in enumerate(high_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "High"})
-    for t in medium_templates:
+            templates.append({"text": t(), "severity": "High", "index": index})
+    for index, t in enumerate(medium_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "Medium"})
-    for t in low_templates:
+            templates.append({"text": t(), "severity": "Medium", "index": index})
+    for index, t in enumerate(low_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "Low"})
+            templates.append({"text": t(), "severity": "Low", "index": index})
 
-    return [{"text": t["text"], "labels": {"Compliance Risk": t["severity"]}, "source": "template"} for t in templates]
+    return [{"text": t["text"], "labels": {"Compliance Risk": t["severity"]},
+             "source": "template", "parent": f"comp-{t['severity']}-{t['index']}"}
+            for t in templates]
 
 
 def _liability_templates() -> List[dict]:
@@ -130,17 +130,19 @@ def _liability_templates() -> List[dict]:
         lambda: f"Warranty claims must be submitted in writing within {_r(NOTICE_PERIODS)} of discovering the defect.",
     ]
 
-    for t in high_templates:
+    for index, t in enumerate(high_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "High"})
-    for t in medium_templates:
+            templates.append({"text": t(), "severity": "High", "index": index})
+    for index, t in enumerate(medium_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "Medium"})
-    for t in low_templates:
+            templates.append({"text": t(), "severity": "Medium", "index": index})
+    for index, t in enumerate(low_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "Low"})
+            templates.append({"text": t(), "severity": "Low", "index": index})
 
-    return [{"text": t["text"], "labels": {"Liability Risk": t["severity"]}, "source": "template"} for t in templates]
+    return [{"text": t["text"], "labels": {"Liability Risk": t["severity"]},
+             "source": "template", "parent": f"liab-{t['severity']}-{t['index']}"}
+            for t in templates]
 
 
 def _privacy_templates() -> List[dict]:
@@ -174,17 +176,19 @@ def _privacy_templates() -> List[dict]:
         lambda: f"We use cookies to maintain your session and remember your preferences. You may configure your browser to reject cookies, but some features of the Service may not function properly.",
     ]
 
-    for t in high_templates:
+    for index, t in enumerate(high_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "High"})
-    for t in medium_templates:
+            templates.append({"text": t(), "severity": "High", "index": index})
+    for index, t in enumerate(medium_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "Medium"})
-    for t in low_templates:
+            templates.append({"text": t(), "severity": "Medium", "index": index})
+    for index, t in enumerate(low_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "Low"})
+            templates.append({"text": t(), "severity": "Low", "index": index})
 
-    return [{"text": t["text"], "labels": {"Privacy/Data Risk": t["severity"]}, "source": "template"} for t in templates]
+    return [{"text": t["text"], "labels": {"Privacy/Data Risk": t["severity"]},
+             "source": "template", "parent": f"priv-{t['severity']}-{t['index']}"}
+            for t in templates]
 
 
 def _financial_templates() -> List[dict]:
@@ -231,17 +235,19 @@ def _financial_templates() -> List[dict]:
         lambda: f"Travel and accommodation expenses shall be reimbursed at cost, subject to {_r(COUNTERPARTIES)}'s standard travel policy.",
     ]
 
-    for t in high_templates:
+    for index, t in enumerate(high_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "High"})
-    for t in medium_templates:
+            templates.append({"text": t(), "severity": "High", "index": index})
+    for index, t in enumerate(medium_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "Medium"})
-    for t in low_templates:
+            templates.append({"text": t(), "severity": "Medium", "index": index})
+    for index, t in enumerate(low_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "Low"})
+            templates.append({"text": t(), "severity": "Low", "index": index})
 
-    return [{"text": t["text"], "labels": {"Financial Risk": t["severity"]}, "source": "template"} for t in templates]
+    return [{"text": t["text"], "labels": {"Financial Risk": t["severity"]},
+             "source": "template", "parent": f"fin-{t['severity']}-{t['index']}"}
+            for t in templates]
 
 
 def _ambiguity_templates() -> List[dict]:
@@ -279,17 +285,19 @@ def _ambiguity_templates() -> List[dict]:
         lambda: f"Minor updates and patches may be applied from time to time without advance notice to {_r(COUNTERPARTIES)}.",
     ]
 
-    for t in high_templates:
+    for index, t in enumerate(high_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "High"})
-    for t in medium_templates:
+            templates.append({"text": t(), "severity": "High", "index": index})
+    for index, t in enumerate(medium_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "Medium"})
-    for t in low_templates:
+            templates.append({"text": t(), "severity": "Medium", "index": index})
+    for index, t in enumerate(low_templates):
         for _ in range(random.randint(3, 5)):
-            templates.append({"text": t(), "severity": "Low"})
+            templates.append({"text": t(), "severity": "Low", "index": index})
 
-    return [{"text": t["text"], "labels": {"Contractual Ambiguity": t["severity"]}, "source": "template"} for t in templates]
+    return [{"text": t["text"], "labels": {"Contractual Ambiguity": t["severity"]},
+             "source": "template", "parent": f"amb-{t['severity']}-{t['index']}"}
+            for t in templates]
 
 
 def _negative_examples() -> List[dict]:
@@ -351,13 +359,14 @@ def _negative_examples() -> List[dict]:
     ]
 
     examples = []
-    for clause in neutral_clauses:
-        examples.append({"text": clause, "labels": dict(empty_labels), "source": "negative"})
+    for i, clause in enumerate(neutral_clauses):
+        examples.append({"text": clause, "labels": dict(empty_labels), "source": "negative", "parent": f"neutral-{i}"})
     # Generate variations with party name swaps (3x more than before)
     for _ in range(60):
-        clause = random.choice(neutral_clauses)
+        i = random.randrange(len(neutral_clauses))
+        clause = neutral_clauses[i]
         clause = clause.replace("Provider", _r(PARTIES)).replace("Customer", _r(COUNTERPARTIES))
-        examples.append({"text": clause, "labels": dict(empty_labels), "source": "negative"})
+        examples.append({"text": clause, "labels": dict(empty_labels), "source": "negative", "parent": f"neutral-{i}"})
 
     return examples
 
@@ -404,35 +413,21 @@ def _multi_label_examples() -> List[dict]:
 
     # Generate a few random variants of each
     results = []
-    for ex in multi_examples:
+    for i, ex in enumerate(multi_examples):
         # Fill in None for categories not mentioned
         full_labels = {c: ex["labels"].get(c) for c in ALL_CATEGORIES}
-        results.append({"text": ex["text"], "labels": full_labels, "source": "multi_label"})
+        results.append({"text": ex["text"], "labels": full_labels, "source": "multi_label", "parent": f"multi-{i}"})
         # One variant with party swap
         variant = ex["text"].replace("Provider", _r(PARTIES)).replace("Customer", _r(COUNTERPARTIES))
-        results.append({"text": variant, "labels": full_labels, "source": "multi_label"})
+        results.append({"text": variant, "labels": full_labels, "source": "multi_label", "parent": f"multi-{i}"})
 
     return results
 
 
 def _canonical_examples() -> List[dict]:
-    """Convert canonical clauses from knowledge base into training examples."""
-    ALL_CATEGORIES = ["Compliance Risk", "Liability Risk", "Privacy/Data Risk",
-                      "Financial Risk", "Contractual Ambiguity"]
-
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from backend.services.risk_knowledge_base import CANONICAL_CLAUSES
-
-    examples = []
-    for c in CANONICAL_CLAUSES:
-        labels = {cat: None for cat in ALL_CATEGORIES}
-        labels[c["category"]] = c["severity"]
-        examples.append({
-            "text": c["text"],
-            "labels": labels,
-            "source": "canonical",
-        })
-    return examples
+    path = Path(__file__).resolve().parents[1] / "data/training/canonical_seeds.json"
+    seeds = json.loads(path.read_text(encoding="utf-8"))
+    return [dict(row, parent=f"seed-{i}") for i, row in enumerate(seeds)]
 
 
 def generate_dataset(seed: int = 42) -> List[dict]:
@@ -444,7 +439,7 @@ def generate_dataset(seed: int = 42) -> List[dict]:
 
     dataset = []
 
-    # Canonical clauses (40 examples)
+    # Original seed clauses
     dataset.extend(_canonical_examples())
 
     # Template-generated per-category examples
@@ -471,6 +466,10 @@ def generate_dataset(seed: int = 42) -> List[dict]:
 
 def main():
     dataset = generate_dataset()
+
+    # Keep provenance in the split manifest and preserve the original row format.
+    for row in dataset:
+        del row["parent"]
 
     # Stats
     ALL_CATEGORIES = ["Compliance Risk", "Liability Risk", "Privacy/Data Risk",

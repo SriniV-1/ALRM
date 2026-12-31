@@ -11,6 +11,7 @@ import logging
 from unittest.mock import patch
 
 import pytest
+from backend.extraction.output_policy import OutputWithheld
 
 from backend.extraction.extractor import (
     _strip_control_chars,
@@ -257,8 +258,9 @@ class TestCanaryTokenValidation:
 
         mock_llm.side_effect = echo_canary
 
-        with caplog.at_level(logging.WARNING):
+        with caplog.at_level(logging.WARNING), pytest.raises(OutputWithheld):
             extract_clause("Some clause text.", clause_type="liability")
+        mock_llm.assert_called_once()
 
         assert "Canary token detected in LLM response" in caplog.text
 

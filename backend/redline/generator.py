@@ -14,6 +14,7 @@ import logging
 from typing import Optional
 
 from backend.benchmarking.schemas import BenchmarkResult
+from backend.extraction.output_policy import OutputWithheld, checked_object, protect_prompt
 from backend.extraction.extractor import GroqRateLimitError, _call_llm, _extract_json, DEFAULT_MODEL
 from backend.redline.schemas import RedlineResult, RedlineSuggestion
 
@@ -243,13 +244,27 @@ def generate_redlines(
         market_context=market_context,
     )
 
+    prompt, marker = protect_prompt(prompt)
     try:
         raw_response = _call_llm(prompt, model=model, max_tokens=3000)
-        data = _extract_json(raw_response)
-    except GroqRateLimitError:
+        data = checked_object(raw_response, marker, _extract_json)
+        edits = data.get("suggestions", [])
+        if not isinstance(data.get("summary", ""), str) or not isinstance(edits, list):
+            raise ValueError("Malformed edit response")
+        for edit in edits:
+            if not isinstance(edit, dict) or any(
+                value is not None and not isinstance(value, str)
+                for key, value in edit.items() if key in RedlineSuggestion.model_fields
+            ):
+                raise ValueError("Malformed edit fields")
+            original = edit.get("original_text") or ""
+            if not original.strip() or original not in clause_text:
+                raise OutputWithheld("Edit lacks a source quote")
+
+    except (GroqRateLimitError, OutputWithheld):
         raise
     except Exception as e:
-        log.error("Redline generation failed: %s", e)
+        log.error("Redline generation failed: %s", type(e).__name__)
         return RedlineResult(
             clause_type=benchmark.clause_type,
             original_clause=clause_text,

@@ -1,3 +1,5 @@
+import baseline from "../risk_report.json";
+import report from "../grouped_scores.json";
 import Masthead from "../components/Masthead.jsx";
 import Dossier from "../components/Dossier.jsx";
 import {
@@ -5,26 +7,16 @@ import {
   Tooltip, ReferenceLine, LabelList, Cell,
 } from "recharts";
 
-/* ── All data below is measured, from the repo's own eval harness ──
-   README tables + data/e2e_eval_results.json + data/classifier_eval.json.
-   Regeneration commands are printed at the foot of the page. */
-
+// Historical extraction snapshots. The expanded liability set awaits a new run.
 const EXTRACTION = [
-  { type: "Governing Law",   f1: 0.971, grounding: 1.000, success: 100,  n: 35 },
-  { type: "Payment",         f1: 0.941, grounding: 1.000, success: 100,  n: 35 },
-  { type: "IP",              f1: 0.921, grounding: 0.996, success: 100,  n: 35 },
-  { type: "Confidentiality", f1: 0.920, grounding: 0.953, success: 100,  n: 35 },
-  { type: "Termination",     f1: 0.881, grounding: 0.973, success: 94.3, n: 35 },
-  { type: "Liability",       f1: 0.762, grounding: 0.975, success: 97.6, n: 42 },
+  { type: "Governing Law (35)", f1: 0.971, grounding: 1.000 },
+  { type: "Termination (35)", f1: 0.881, grounding: 0.973 },
+  { type: "Liability (42)", f1: 0.762, grounding: 0.975 },
 ];
 
-const CLASSIFIER = [
-  { cat: "Privacy / Data",  det: 1.000, sev: 1.000, cv: 0.994 },
-  { cat: "Financial",       det: 0.980, sev: 0.984, cv: 0.955 },
-  { cat: "Ambiguity",       det: 0.977, sev: 0.980, cv: 0.957 },
-  { cat: "Liability",       det: 0.941, sev: 0.830, cv: 0.959 },
-  { cat: "Compliance",      det: 0.927, sev: 0.966, cv: 0.979 },
-];
+const CLASSIFIER = Object.entries(report.scores).map(([cat, scores]) => ({
+  cat, det: scores.detection_f1, sev: scores.severity_macro_f1, base: baseline.scores[cat].detection_f1,
+}));
 
 const E2E = [
   { id: "warranty_disclaimer", label: "AS-IS warranty disclaimer",  t: 48.67 },
@@ -76,19 +68,19 @@ export default function EvalsPage() {
       <div className="bs-page">
         <section className="frontpage section-cover">
           <div className="dateline-row">
-            <span>Every figure measured, none asserted</span>
+            <span>Development evaluations</span>
             <span>Eval harness: scripts/ · data/eval/</span>
-            <span>Hand-labeled ground truth</span>
+            <span>Historical and grouped results</span>
           </div>
           <h1 className="headline headline-section">
             <span className="ln"><span>The numbers,</span></span>
             <span className="ln"><span>in <em>full.</em></span></span>
           </h1>
           <div className="ledger section-ledger">
-            <div><span className="hs-n">0.965</span><span className="hs-l">Avg detection F1 · 5-fold CV</span></div>
-            <div><span className="hs-n">0.917</span><span className="hs-l">Retrieval MRR@5</span></div>
-            <div><span className="hs-n">0.987</span><span className="hs-l">Retrieval NDCG@5</span></div>
-            <div><span className="hs-n">8/8</span><span className="hs-l">E2E scenarios pass</span></div>
+            <div><span className="hs-n">{report.train}</span><span className="hs-l">Training rows</span></div>
+            <div><span className="hs-n">{report.test}</span><span className="hs-l">Held-out rows</span></div>
+            <div><span className="hs-n">{report.test_families}</span><span className="hs-l">Held-out families</span></div>
+            <div><span className="hs-n">8/8</span><span className="hs-l">E2E extractions succeeded</span></div>
           </div>
         </section>
 
@@ -110,7 +102,7 @@ export default function EvalsPage() {
               <BarChart data={EXTRACTION} layout="vertical" margin={{ left: 28, right: 48, top: 6, bottom: 4 }}>
                 <CartesianGrid horizontal={false} stroke={RULE} strokeDasharray="1 3" />
                 <XAxis type="number" domain={[0, 1]} tick={axisFont} stroke={RULE} />
-                <YAxis type="category" dataKey="type" width={108} tick={{ ...axisFont, fontSize: 11 }} stroke={RULE} />
+                <YAxis type="category" dataKey="type" width={135} tick={{ ...axisFont, fontSize: 11 }} stroke={RULE} />
                 <Tooltip content={<PaperTooltip fmt={(v) => Number(v).toFixed(3)} />} cursor={{ fill: "rgba(138,43,43,0.05)" }} />
                 <Bar dataKey="f1" name="Core-field F1" fill={INK} barSize={13} radius={[0, 2, 2, 0]}>
                   <LabelList dataKey="f1" position="right" formatter={(v) => v.toFixed(3)} style={{ ...axisFont, fill: INK, fontWeight: 600 }} />
@@ -118,7 +110,7 @@ export default function EvalsPage() {
                 <Bar dataKey="grounding" name="Grounding score" fill={INK_2} barSize={6} radius={[0, 2, 2, 0]} />
               </BarChart>
             </ResponsiveContainer>
-            <div className="fig-caption">Fig. 1 — Liability is the hardest schema (nested caps and carve-outs); its grounding stays at 0.975 even where F1 drops.</div>
+            <div className="fig-caption">Historical scores. The 86-clause liability set awaits a new run. Payment, IP and confidentiality lack labeled sets.</div>
           </div>
         </section>
 
@@ -126,24 +118,22 @@ export default function EvalsPage() {
         <section className="article">
           <div className="art-head">
             <span className="art-sec">Fig. 2</span>
-            <h2 className="art-title">Risk classifier, per category</h2>
-            <span className="art-kicker">5 LogisticRegression models · MiniLM-L6 embeddings · 617 clauses</span>
+            <h2 className="art-title">MiniLM refit by category</h2>
+            <span className="art-kicker">{report.model} · {report.split_id}</span>
           </div>
           <div className="fig-frame">
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={CLASSIFIER} margin={{ left: 4, right: 12, top: 14, bottom: 4 }}>
-                <CartesianGrid vertical={false} stroke={RULE} strokeDasharray="1 3" />
-                <XAxis dataKey="cat" tick={axisFont} stroke={RULE} interval={0} />
-                <YAxis domain={[0.6, 1]} tick={axisFont} stroke={RULE} />
-                <Tooltip content={<PaperTooltip fmt={(v) => Number(v).toFixed(3)} />} cursor={{ fill: "rgba(138,43,43,0.05)" }} />
-                <ReferenceLine y={0.965} stroke={INK} strokeDasharray="4 3"
-                  label={{ value: "avg 0.965", position: "insideTopRight", ...axisFont, fill: INK }} />
-                <Bar dataKey="det" name="Detection F1" fill={INK} barSize={18} radius={[2, 2, 0, 0]} />
-                <Bar dataKey="sev" name="Severity macro F1" fill={INK_2} barSize={18} radius={[2, 2, 0, 0]} />
-                <Bar dataKey="cv" name="CV score" fill={INK_3} barSize={18} radius={[2, 2, 0, 0]} />
+            <ResponsiveContainer width="100%" height={310}>
+              <BarChart data={CLASSIFIER} barGap={1} layout="vertical" margin={{ left: 8, right: 12, top: 14, bottom: 4 }}>
+                <CartesianGrid horizontal={false} stroke={RULE} strokeDasharray="1 3" />
+                <YAxis type="category" dataKey="cat" width={145} tick={axisFont} stroke={RULE} interval={0} />
+                <XAxis type="number" domain={[0, 1]} tick={axisFont} stroke={RULE} />
+                <Tooltip content={<PaperTooltip fmt={(v) => Number(v).toFixed(3)} />} />
+                <Bar dataKey="det" name="Detection F1" fill={INK} barSize={14} />
+                <Bar dataKey="base" name="TF-IDF detection F1" fill={INK_3} barSize={12} />
+                <Bar dataKey="sev" name="Severity macro F1" fill={INK_2} barSize={14} />
               </BarChart>
             </ResponsiveContainer>
-            <div className="fig-caption">Fig. 2 — Detection vs. severity vs. cross-validation, per risk category. Trained ensemble, not an LLM call.</div>
+            <div className="fig-caption">Red and green show detection F1 for MiniLM and TF-IDF respectively. Gold shows MiniLM severity macro F1 on {report.test} held-out seed and generated clauses. This refit used the frozen family split. Independent contract evaluation remains pending.</div>
           </div>
         </section>
 
@@ -157,11 +147,8 @@ export default function EvalsPage() {
           <div className="fig-cols">
             <div className="fig-side">
               <table className="appendix">
-                <caption>Retrieval quality — scripts/eval_retrieval.py</caption>
+                <caption>Retrieval setup · independent relevance judgments pending</caption>
                 <tbody>
-                  <tr><td>MRR@5</td><td><span className="fig-strong">0.917</span></td></tr>
-                  <tr><td>NDCG@5</td><td><span className="fig-strong">0.987</span></td></tr>
-                  <tr><td>Avg query latency</td><td><span className="fig-strong">0.243 s</span></td></tr>
                   <tr><td>Corpus</td><td>18,001 chunks · 116 contracts</td></tr>
                   <tr><td>Embeddings</td><td>MiniLM-L6 · 384-dim · cosine</td></tr>
                 </tbody>
@@ -195,7 +182,7 @@ export default function EvalsPage() {
           </div>
           <div className="appendix-wrap">
             <table className="appendix">
-              <caption>Structured extractions stored per clause type (coverage grows as extraction jobs run).</caption>
+              <caption>Structured extractions stored per clause type (historical snapshot).</caption>
               <thead><tr><th>Clause Type</th><th>Chunks</th><th>Extracted</th><th>Coverage</th></tr></thead>
               <tbody>
                 {COVERAGE.map((r) => (
@@ -212,12 +199,12 @@ export default function EvalsPage() {
         </section>
 
         <section className="colophon">
-          <div className="colophon-head">Reproduce every figure<br /><em>from the repo.</em></div>
+          <div className="colophon-head">Run the<br /><em>evaluations.</em></div>
           <div className="colophon-aside">
             <div className="repro-cmds">
-              <code>python -m backend.extraction.eval --eval-file data/eval/liability_eval.json</code>
+              <code>python -m backend.extraction.eval liability</code>
               <code>python -m scripts.eval_retrieval</code>
-              <code>python -m scripts.eval_classifier</code>
+              <code>python -m scripts.risk_report</code>
               <code>python -m scripts.eval_e2e</code>
             </div>
           </div>
@@ -228,7 +215,7 @@ export default function EvalsPage() {
 
       <footer className="bs-foot">
         <div className="bs-foot-inner">
-          <span>ALRM — Statistical Appendix · all figures measured, none asserted.</span>
+          <span>ALRM — Statistical Appendix · development results.</span>
           <span><a href="https://github.com/SriniV-1/legal-risk-mapper" target="_blank" rel="noopener noreferrer">GitHub</a></span>
         </div>
       </footer>

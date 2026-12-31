@@ -16,7 +16,7 @@ import logging
 import os
 import re
 import time
-import uuid
+from backend.extraction.output_policy import checked_object, protect_prompt
 from typing import Optional
 
 import requests
@@ -197,7 +197,7 @@ def _extract_json(text: str) -> dict:
                     except json.JSONDecodeError:
                         break
 
-    raise ValueError(f"Could not extract valid JSON from response: {text[:200]}...")
+    raise ValueError("Could not extract valid JSON from response")
 
 
 # ── Prompt Injection Defense ────────────────────────────────────────────────
@@ -281,7 +281,7 @@ def _validate_output(
     expected_keys = set(schema_cls.model_fields.keys())
     unexpected = set(data.keys()) - expected_keys
     if unexpected:
-        log.warning("Unexpected keys in extraction output: %s", unexpected)
+        log.warning("Unexpected keys in extraction output: %d", len(unexpected))
         for key in unexpected:
             data.pop(key)
 
@@ -295,8 +295,7 @@ def _validate_output(
                     # Check source_text fields are substrings of original input
                     if key.endswith("_source_text") and value not in original_text:
                         log.warning(
-                            "source_text not found in original input: %s = %r",
-                            full_key, value[:80],
+                            "source_text not found in original input",
                         )
                         obj[key] = None
 
@@ -304,8 +303,7 @@ def _validate_output(
                     for fragment in _PROMPT_FRAGMENTS:
                         if fragment in value:
                             log.warning(
-                                "Prompt fragment detected in output field %s: %r",
-                                full_key, fragment,
+                                "Prompt fragment detected in output",
                             )
                             break
 
@@ -338,9 +336,7 @@ def extract_clause(
     schema_cls = EXTRACTION_SCHEMAS[clause_type]
     prompt = prompt_config.format(clause_text=sanitized_text)
 
-    # --- Canary token injection ---
-    canary = f"CANARY_TOKEN_{uuid.uuid4().hex}"
-    prompt = f"[SECURITY: {canary}]\n" + prompt
+    prompt, canary = protect_prompt(prompt)
 
     for attempt in range(max_retries):
         try:
@@ -352,14 +348,7 @@ def extract_clause(
                 raw_response = groq_breaker.call(_call_llm, prompt, model=model)
             elapsed = time.monotonic() - start
 
-            # --- Canary token validation ---
-            if canary in raw_response:
-                log.warning(
-                    "Canary token detected in LLM response — possible prompt leak "
-                    "(clause_type=%s)", clause_type,
-                )
-
-            data = _extract_json(raw_response)
+            data = checked_object(raw_response, canary, _extract_json)
 
             # --- Output validation ---
             data = _validate_output(
@@ -380,7 +369,7 @@ def extract_clause(
 
         except (requests.RequestException, ValueError, ValidationError) as e:
             log.warning("Extraction attempt %d/%d failed for %s: %s",
-                        attempt + 1, max_retries, clause_type, e)
+                        attempt + 1, max_retries, clause_type, type(e).__name__)
             if attempt < max_retries - 1:
                 time.sleep(1)
 

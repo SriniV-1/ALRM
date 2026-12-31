@@ -33,3 +33,59 @@ jobs:
           SUPABASE_URL: https://stub.supabase.co
           SUPABASE_KEY: stub-key-for-ci
         run: python -m pytest tests/ -v --tb=short
+
+      - name: Refit MiniLM classifier and verify the generated calibration files
+        env:
+          OMP_NUM_THREADS: "2"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: |
+          python -m scripts.train_risk_classifier
+          test -s data/models/calibration_data.json
+          test -s data/models/risk_classifier.pkl
+          python -m pytest tests/test_calibration.py tests/test_output_boundary.py -vs --tb=short
+          python -m scripts.retrieval_runs "$RUNNER_TEMP/retrieval-pilot"
+          python -m scripts.review_packet "$RUNNER_TEMP/retrieval-pilot" "$RUNNER_TEMP/ALRM_Blind_Review.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blinded-review
+          if-no-files-found: error
+          path: ${{ runner.temp }}/ALRM_Blind_Review.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grouped-minilm-evaluation
+          if-no-files-found: error
+          path: |
+            data/models/grouped_scores.json
+            data/models/calibration_data.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-pilot
+          if-no-files-found: error
+          path: ${{ runner.temp }}/retrieval-pilot/
+
+  refusal-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: frontend-react
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      # The existing lock omits the Linux native build of Rollup.
+      - name: Install the matching native binding and browser runner
+        run: |
+          version=$(node -p "require('./node_modules/rollup/package.json').version")
+          npm install --no-save "@rollup/rollup-linux-x64-gnu@$version" @playwright/test@1.56.1
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test withheld.spec.js --reporter=line
+        env:
+          MOCK_API: '1'

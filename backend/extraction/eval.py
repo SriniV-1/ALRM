@@ -174,6 +174,7 @@ def _check_grounding(source_text: Optional[str], clause_text: str) -> float:
 def evaluate_liability(
     eval_file: str | Path,
     extractions: list[dict],
+    *, cohort: str | None = None,
 ) -> EvalResult:
     """
     Evaluate liability extractions against ground truth.
@@ -186,7 +187,13 @@ def evaluate_liability(
     with open(eval_file) as f:
         eval_data = json.load(f)
 
-    gt_by_id = {e["id"]: e for e in eval_data}
+    if cohort is not None:
+        if cohort not in {"edgar", "synth"}:
+            raise ValueError("Unknown liability cohort")
+        eval_data = [e for e in eval_data if e["contract_id"].startswith(cohort + "_")]
+        if not eval_data:
+            raise ValueError("Empty liability cohort")
+
     ext_by_id = {}
     for e in extractions:
         eid = e.get("id") or e.get("chunk_id")
@@ -545,8 +552,11 @@ def run_eval(eval_file: str = "data/eval/liability_eval.json") -> EvalResult:
             "extracted_data": ext.model_dump() if ext else None,
         })
 
-    result = evaluate_liability(eval_file, extractions)
-    return result
+    if __name__ == "__main__":
+        for cohort in ("edgar", "synth"):
+            print(cohort, evaluate_liability(eval_file, extractions, cohort=cohort).summary())
+        print("Combined diagnostic only")
+    return evaluate_liability(eval_file, extractions)
 
 
 if __name__ == "__main__":

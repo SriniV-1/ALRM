@@ -1,0 +1,409 @@
+[
+  {
+    "text": "The Customer shall defend, indemnify, and hold harmless the Provider from any and all claims, damages, losses, and expenses arising from use of the services.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": "High",
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The receiving party agrees to make the disclosing party whole for any losses, damages, or costs incurred as a result of breach.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": "High",
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "Services are provided on an as-is and as-available basis without warranties of any kind, whether express or implied.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": "High",
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The Provider's aggregate liability shall not exceed the fees paid during the three months preceding the claim.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": "High",
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "In no event shall either party be liable for lost profits, lost revenue, loss of business, or any indirect, consequential, or punitive damages.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": "High",
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "Neither party shall be responsible for delays or failures caused by events beyond its reasonable control, including acts of God, government action, or labor disputes.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": "Medium",
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The Customer assumes full responsibility for any consequences arising from use of the platform and waives all rights to pursue legal action.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": "High",
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The Provider makes no guarantees regarding uptime, accuracy, or fitness of the service for the Customer's intended purpose.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": "Medium",
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The Customer is solely responsible for ensuring compliance with all applicable data protection laws including GDPR, CCPA, and similar regulations.",
+    "labels": {
+      "Compliance Risk": "High",
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The parties shall observe all laws, regulations, and administrative requirements applicable to the performance of this agreement.",
+    "labels": {
+      "Compliance Risk": "High",
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The Customer must obtain and maintain any licenses, permits, or regulatory approvals necessary for lawful use of the services in its jurisdiction.",
+    "labels": {
+      "Compliance Risk": "High",
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "Each party shall comply with all anti-bribery, anti-corruption, and economic sanctions laws including the FCPA, UK Bribery Act, and OFAC regulations.",
+    "labels": {
+      "Compliance Risk": "High",
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The Customer agrees to follow industry-standard practices and recognized codes of conduct applicable to its business.",
+    "labels": {
+      "Compliance Risk": "Medium",
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "Services involving transfer of technology or data across borders are subject to export control restrictions including EAR and ITAR.",
+    "labels": {
+      "Compliance Risk": "High",
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The Customer represents that its use of the service will not violate any laws concerning protected health information or financial records.",
+    "labels": {
+      "Compliance Risk": "High",
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "We may collect, store, and process information about you including your identity, location, device, and behavior across our services.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": "High",
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "Your information may be shared with affiliated companies, business partners, advertising networks, and service providers for marketing purposes.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": "High",
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "We monetize user data through sale or licensing arrangements with data brokers and analytics partners.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": "High",
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "Personal data may be transferred to and stored on servers located in countries outside your country of residence.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": "High",
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The service collects biometric identifiers including facial geometry, fingerprints, or voice patterns for authentication and personalization.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": "High",
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "We use cookies, pixels, and similar tracking technologies to monitor your activity on our website and across the web.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": "Medium",
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "User records and personal information are retained indefinitely unless the user actively requests deletion.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": "Medium",
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "In the event of a security incident affecting user data, we will notify affected parties as required by law.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": "High",
+      "Financial Risk": null,
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "This agreement shall automatically renew for successive terms of equal length unless either party provides written notice of non-renewal.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": "High",
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "All payments made under this agreement are final and non-refundable under any circumstances, including early termination or dissatisfaction.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": "High",
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The Provider may adjust pricing, fees, and billing terms from time to time upon notice to the Customer.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": "High",
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "Termination prior to the end of the initial term incurs a penalty equal to the remaining contract value.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": "High",
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "Overdue balances shall accrue interest at the maximum rate permitted by applicable law.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": "Medium",
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The Customer commits to a minimum annual purchase volume, regardless of actual usage or need.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": "Medium",
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The Provider reserves the right to withhold payment or offset amounts owed to the Customer against any disputed claims.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": "Medium",
+      "Contractual Ambiguity": null
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The Provider may modify, update, or discontinue these terms at any time, with changes becoming effective upon posting.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": "High"
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The company may take such actions as it deems necessary or appropriate to protect its interests and the interests of its users.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": "High"
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "Services will be delivered on a commercially reasonable basis within a reasonable timeframe.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": "Medium"
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "Obligations are subject to such conditions and limitations as the Provider may establish from time to time.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": "Medium"
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "The scope of services includes, without limitation, such activities as the parties may mutually determine to be appropriate.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": "Medium"
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "Continued use of the service after changes are made constitutes acceptance of the modified terms.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": "High"
+    },
+    "source": "canonical"
+  },
+  {
+    "text": "Material breaches must be addressed within a reasonable period, where materiality shall be determined in good faith by the non-breaching party.",
+    "labels": {
+      "Compliance Risk": null,
+      "Liability Risk": null,
+      "Privacy/Data Risk": null,
+      "Financial Risk": null,
+      "Contractual Ambiguity": "Medium"
+    },
+    "source": "canonical"
+  }
+]
