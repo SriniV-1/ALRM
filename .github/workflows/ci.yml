@@ -48,8 +48,12 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
+      # The existing lock omits the Linux native build of Rollup.
+      - name: Install the matching native binding and browser runner
+        run: |
+          version=$(node -p "require('./node_modules/rollup/package.json').version")
+          npm install --no-save "@rollup/rollup-linux-x64-gnu@$version" @playwright/test@1.56.1
       - run: npm run build
-      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test withheld.spec.js --reporter=line
         env:
