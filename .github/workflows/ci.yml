@@ -46,6 +46,12 @@ jobs:
           test -s data/models/risk_classifier.pkl
           python -m pytest tests/test_calibration.py tests/test_output_boundary.py -vs --tb=short
           python -m scripts.retrieval_runs "$RUNNER_TEMP/retrieval-pilot"
+          python -m scripts.review_packet "$RUNNER_TEMP/retrieval-pilot" "$RUNNER_TEMP/ALRM_Blind_Review.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blinded-review
+          if-no-files-found: error
+          path: ${{ runner.temp }}/ALRM_Blind_Review.html
       - uses: actions/upload-artifact@v4
         with:
           name: grouped-minilm-evaluation
